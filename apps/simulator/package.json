@@ -1,0 +1,26 @@
+{
+  "name": "@fleet/simulator",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Runs the demo fleet as virtual MQTT devices: telemetry, presence with Last Will and command acks.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "start": "node dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fleet/contracts": "workspace:*",
+    "mqtt": "^5.17.0",
+    "pino": "^10.4.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "pino-pretty": "^13.2.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
