@@ -1,6 +1,6 @@
 {
   "name": "iot-fleet-monitor",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "Real-time IoT fleet monitor: MQTT telemetry, presence, threshold alerts and a live dashboard.",
   "license": "MIT",
