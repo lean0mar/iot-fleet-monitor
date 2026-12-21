@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Added
+
+- ✅ **Broker**
+  - Mosquitto without anonymous access, a password file generated at start and an ACL per device
+- ✅ **API - Foundation**
+  - NestJS app that serves HTTP and consumes MQTT, with a global prefix, a validation pipe and errors answered with stable codes and a correlation id
+  - Environment validated with zod at boot, and CORS, logger and MQTT settings read through config factories
+  - MQTT 5 consumer with a persistent session, a stable client id per replica and a connection status
+- ✅ **API - Database**
+  - Prisma 7 with the pg adapter and per module schema files for devices, alerts and telemetry
+  - Migrations with a TimescaleDB hypertable for telemetry, retention and compression, a partial unique index for open alerts and an index for the closed history
+- ✅ **API - Health and docs**
+  - Health check for the database and MQTT that answers 503 when one is down and never hangs on a silent database
+  - OpenAPI docs at `/api/docs`
+- ✅ **Delivery**
+  - CI generates the Prisma client and runs the API controller e2e suite
+
 ## [0.1.0] - 2026-12-20
 
 ### Added
@@ -21,5 +40,6 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lean0mar/iot-fleet-monitor/releases/tag/v0.1.0
