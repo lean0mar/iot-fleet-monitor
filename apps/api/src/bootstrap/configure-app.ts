@@ -1,6 +1,8 @@
 import { Logger as NestLogger, type INestApplication } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Transport, type MicroserviceOptions } from '@nestjs/microservices';
+import { setupApiDocs } from '@api/api-docs/utils/index.js';
+import { API_PREFIX } from '@api/common/constants/index.js';
 import { getCorsConfig } from '@api/config/index.js';
 import { getMqttConfig } from '@api/mqtt/config/mqtt.config.js';
 import { MQTT_LOGGER_CONTEXT, MQTT_MESSAGES } from '@api/mqtt/constants/mqtt.constants.js';
@@ -13,6 +15,7 @@ export const configureApp = async (app: INestApplication): Promise<void> => {
 
   applyHttpConventions(app);
   app.enableCors(getCorsConfig(configService));
+  setupApiDocs(app, API_PREFIX);
 
   const mqttServer = app.connectMicroservice<MicroserviceOptions>(
     { transport: Transport.MQTT, options: buildMqttConsumerOptions(getMqttConfig(configService)) },

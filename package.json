@@ -13,7 +13,8 @@
     "lint": "biome check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint:fix": "biome check --write ."
+    "lint:fix": "biome check --write .",
+    "test:api-e2e": "pnpm --filter @fleet/api test:e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
