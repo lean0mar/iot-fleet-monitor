@@ -13,5 +13,5 @@
       "@api/*": ["./src/*"]
     }
   },
-  "include": ["src", "vitest.config.ts"]
+  "include": ["src", "prisma.config.ts", "vitest.config.ts"]
 }

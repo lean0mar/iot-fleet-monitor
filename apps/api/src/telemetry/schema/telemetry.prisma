@@ -1,0 +1,23 @@
+model TelemetryReading {
+  deviceId   String
+  msgId      String
+  metric     String
+  value      Float
+  unit       String?
+  recordedAt DateTime @db.Timestamptz(3)
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([deviceId, msgId, recordedAt])
+  @@index([deviceId, metric, recordedAt(sort: Desc)])
+}
+
+model DeviceMetricLatest {
+  deviceId   String
+  metric     String
+  value      Float
+  recordedAt DateTime @db.Timestamptz(3)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@id([deviceId, metric])
+}
