@@ -1,6 +1,6 @@
 {
   "name": "iot-fleet-monitor",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Real-time IoT fleet monitor: MQTT telemetry, presence, threshold alerts and a live dashboard.",
   "license": "MIT",
@@ -13,7 +13,8 @@
     "lint": "biome check .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "lint:fix": "biome check --write ."
+    "lint:fix": "biome check --write .",
+    "test:api-e2e": "pnpm --filter @fleet/api test:e2e"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",

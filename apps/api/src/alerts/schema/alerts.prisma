@@ -1,0 +1,39 @@
+enum AlertKind {
+  HIGH
+  LOW
+}
+
+model AlertRule {
+  id         String   @id @default(uuid(7)) @db.Uuid
+  deviceId   String
+  metric     String
+  min        Float?
+  max        Float?
+  hysteresis Float
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime @updatedAt @db.Timestamptz(3)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@unique([deviceId, metric])
+}
+
+model Alert {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  deviceId  String
+  metric    String
+  kind      AlertKind
+  threshold Float
+  peakValue Float
+  lastValue Float
+  openedAt  DateTime  @db.Timestamptz(3)
+  closedAt  DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime  @updatedAt @db.Timestamptz(3)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, closedAt])
+  @@index([openedAt(sort: Desc)])
+  @@index([closedAt(sort: Desc)])
+}
