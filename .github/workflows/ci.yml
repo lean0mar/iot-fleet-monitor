@@ -25,7 +25,8 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @fleet/contracts build
+      - name: Build shared contracts and the Prisma client
+        run: pnpm --filter @fleet/contracts build && pnpm --filter @fleet/api exec prisma generate
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
