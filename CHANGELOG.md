@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- ✅ **API - Alerts**
+  - Alerts that open when a reading leaves its safe range and close only past a hysteresis margin, with peak and last value tracking
+  - At most one open alert per device and metric, guaranteed by the database
+  - Paginated list of open and closed alerts, filterable by device
+
 ## [0.4.0] - 2026-12-22
 
 ### Added
@@ -75,7 +84,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.1.0...v0.2.0
