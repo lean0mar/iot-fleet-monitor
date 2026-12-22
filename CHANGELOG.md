@@ -4,6 +4,22 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- ✅ **API - Devices**
+  - Fleet list and device detail endpoints, with the latest values, threshold rules and open alert count of each device
+  - Device ids validated on every route, answering `INVALID_DEVICE_ID` when malformed
+  - Presence from the retained status topic and the Last Will, applied in order per device, retried when the database fails and written only when it really changes
+- ✅ **API - Database**
+  - Idempotent seed with the demo fleet and its threshold rules
+
+### Changed
+
+- ✅ **API - Build**
+  - The API entrypoint moves to `dist/src/main.js`, next to the compiled seed
+
 ## [0.2.0] - 2026-12-21
 
 ### Added
@@ -40,6 +56,7 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lean0mar/iot-fleet-monitor/releases/tag/v0.1.0
