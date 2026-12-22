@@ -4,6 +4,25 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-22
+
+### Added
+
+- ✅ **API - Telemetry**
+  - Validation of topic, payload, metric, clock and device provisioning as each reading arrives
+  - BullMQ queue on Redis and idempotent storage keyed by device, `msgId` and timestamp in the TimescaleDB hypertable
+  - Readings of each device processed in arrival order, and a latest value per metric that never moves backwards
+  - Reading series per device and for the whole fleet over 15 minutes, 1 hour or 24 hours, downsampled with `time_bucket`
+- ✅ **API - Devices**
+  - Last seen time updated from the stored readings
+
+### Changed
+
+- ✅ **API - Health**
+  - The health check also reports Redis and answers 503 when it is down
+- ✅ **API - Configuration**
+  - `REDIS_URL` is now required to start the API
+
 ## [0.3.0] - 2026-12-22
 
 ### Added
@@ -56,7 +75,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/lean0mar/iot-fleet-monitor/releases/tag/v0.1.0

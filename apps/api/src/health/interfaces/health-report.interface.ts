@@ -4,6 +4,7 @@ import type { HealthStatus } from '../types/health.types.js';
 
 export interface IHealthChecks {
   database: boolean;
+  redis: boolean;
   mqtt: MqttConnectionStatus;
 }
 

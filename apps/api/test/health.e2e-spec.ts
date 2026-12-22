@@ -5,8 +5,8 @@ import { HealthController } from '@api/health/health.controller.js';
 import { HealthService } from '@api/health/health.service.js';
 import { createE2eApp } from './utils/create-e2e-app.js';
 
-const HEALTHY = { status: 'ok', checks: { database: true, mqtt: 'connected' } };
-const DEGRADED = { status: 'degraded', checks: { database: false, mqtt: 'connected' } };
+const HEALTHY = { status: 'ok', checks: { database: true, redis: true, mqtt: 'connected' } };
+const DEGRADED = { status: 'degraded', checks: { database: true, redis: false, mqtt: 'connected' } };
 
 describe('HealthController (e2e)', () => {
   let app: INestApplication;
