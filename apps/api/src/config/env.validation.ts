@@ -10,6 +10,7 @@ const EnvSchema = z.object({
     .optional()
     .transform((value) => (value ? value.split(',') : [])),
   DATABASE_URL: z.string().min(1),
+  REDIS_URL: z.string().min(1),
   MQTT_URL: z.string().min(1),
   MQTT_USERNAME: z.string().min(1),
   MQTT_PASSWORD: z.string().min(1),
