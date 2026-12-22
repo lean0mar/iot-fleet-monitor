@@ -1,6 +1,6 @@
 {
   "name": "@fleet/simulator",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "description": "Runs the demo fleet as virtual MQTT devices: telemetry, presence with Last Will and command acks.",
   "license": "MIT",

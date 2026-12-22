@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { EventEmitterModule } from '@nestjs/event-emitter';
 import { LoggerModule } from 'nestjs-pino';
 import { getLoggerConfig, validateEnv } from '@api/config/index.js';
+import { DevicesModule } from '@api/devices/devices.module.js';
 import { HealthModule } from '@api/health/health.module.js';
 import { MqttModule } from '@api/mqtt/mqtt.module.js';
 import { PrismaModule } from '@api/prisma/prisma.module.js';
@@ -10,8 +12,10 @@ import { PrismaModule } from '@api/prisma/prisma.module.js';
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     LoggerModule.forRootAsync({ inject: [ConfigService], useFactory: getLoggerConfig }),
+    EventEmitterModule.forRoot(),
     PrismaModule,
     MqttModule,
+    DevicesModule,
     HealthModule,
   ],
 })
