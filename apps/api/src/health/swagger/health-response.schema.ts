@@ -10,6 +10,7 @@ export const HEALTH_RESPONSE_SCHEMA: SchemaObject = {
       type: 'object',
       properties: {
         database: { type: 'boolean' },
+        redis: { type: 'boolean' },
         mqtt: { type: 'string', enum: Object.values(MQTT_STATUS), example: MQTT_STATUS.Connected },
       },
     },
