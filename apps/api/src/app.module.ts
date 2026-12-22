@@ -3,6 +3,7 @@ import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { LoggerModule } from 'nestjs-pino';
+import { AlertsModule } from '@api/alerts/alerts.module.js';
 import { getLoggerConfig, getRedisConfig, validateEnv } from '@api/config/index.js';
 import { DevicesModule } from '@api/devices/devices.module.js';
 import { HealthModule } from '@api/health/health.module.js';
@@ -23,6 +24,7 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     MqttModule,
     DevicesModule,
     TelemetryModule,
+    AlertsModule,
     HealthModule,
   ],
 })
