@@ -3,5 +3,6 @@ export const API_TAGS = {
   Devices: 'Devices',
   Fleet: 'Fleet',
   Health: 'Health',
+  Live: 'Live',
   Telemetry: 'Telemetry',
 } as const;

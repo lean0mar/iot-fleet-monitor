@@ -6,5 +6,6 @@ export const TAG_DESCRIPTIONS: Readonly<Record<ApiTag, string>> = {
   [API_TAGS.Devices]: 'The fleet with presence, latest values, threshold rules and open alerts',
   [API_TAGS.Fleet]: 'Fleet-wide counters for the dashboard header',
   [API_TAGS.Health]: 'Database, Redis and MQTT connectivity for probes',
+  [API_TAGS.Live]: 'Server-Sent Events stream with readings, presence and alert changes',
   [API_TAGS.Telemetry]: 'Downsampled reading series per device and for the whole fleet',
 };

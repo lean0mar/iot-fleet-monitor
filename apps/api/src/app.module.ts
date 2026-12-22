@@ -8,6 +8,7 @@ import { getLoggerConfig, getRedisConfig, validateEnv } from '@api/config/index.
 import { DevicesModule } from '@api/devices/devices.module.js';
 import { FleetModule } from '@api/fleet/fleet.module.js';
 import { HealthModule } from '@api/health/health.module.js';
+import { LiveModule } from '@api/live/live.module.js';
 import { MqttModule } from '@api/mqtt/mqtt.module.js';
 import { PrismaModule } from '@api/prisma/prisma.module.js';
 import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
@@ -27,6 +28,7 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     TelemetryModule,
     AlertsModule,
     FleetModule,
+    LiveModule,
     HealthModule,
   ],
 })

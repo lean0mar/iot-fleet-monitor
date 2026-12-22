@@ -1,6 +1,6 @@
 export const API_DOCS = {
   TITLE: 'IoT Fleet Monitor API',
-  DESCRIPTION: 'Backend of the IoT fleet monitor',
+  DESCRIPTION: 'Devices, telemetry, alerts and the live event stream',
   PATH: 'docs',
 } as const;
 
