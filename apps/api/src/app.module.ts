@@ -8,6 +8,7 @@ import { DevicesModule } from '@api/devices/devices.module.js';
 import { HealthModule } from '@api/health/health.module.js';
 import { MqttModule } from '@api/mqtt/mqtt.module.js';
 import { PrismaModule } from '@api/prisma/prisma.module.js';
+import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
 
 @Module({
   imports: [
@@ -21,6 +22,7 @@ import { PrismaModule } from '@api/prisma/prisma.module.js';
     PrismaModule,
     MqttModule,
     DevicesModule,
+    TelemetryModule,
     HealthModule,
   ],
 })
