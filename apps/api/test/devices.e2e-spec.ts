@@ -4,7 +4,7 @@ import { vi, type Mock } from 'vitest';
 import { COMMON_ERRORS } from '@api/common/constants/index.js';
 import { AppException } from '@api/common/exceptions/app.exception.js';
 import { DEVICES_ERRORS } from '@api/devices/constants/devices.constants.js';
-import { DevicesController } from '@api/devices/controllers/devices.controller.js';
+import { DevicesController } from '@api/devices/controllers/index.js';
 import { DevicesService } from '@api/devices/devices.service.js';
 import { createE2eApp } from './utils/create-e2e-app.js';
 
