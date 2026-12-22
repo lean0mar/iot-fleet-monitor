@@ -2,7 +2,7 @@ import { Controller } from '@nestjs/common';
 import { Ctx, EventPattern, MqttContext, Payload } from '@nestjs/microservices';
 import { BACKEND_SUBSCRIPTIONS } from '@fleet/contracts';
 import { MQTT_QOS } from '@api/mqtt/constants/mqtt.constants.js';
-import { TelemetryIngestionService } from '../services/telemetry-ingestion.service.js';
+import { TelemetryIngestionService } from '../services/index.js';
 
 @Controller()
 export class TelemetryMqttController {

@@ -9,7 +9,7 @@ import {
   TELEMETRY_MESSAGES,
   TELEMETRY_PRODUCER_QUEUE,
 } from '../constants/telemetry.constants.js';
-import { TelemetryIngestionService } from '../services/telemetry-ingestion.service.js';
+import { TelemetryIngestionService } from '../services/index.js';
 
 const NOW = 1_765_800_000_000;
 const TOPIC = 'v1/demo/devices/cold-room-01/telemetry/temperature';
