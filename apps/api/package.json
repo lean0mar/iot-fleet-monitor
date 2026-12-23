@@ -9,9 +9,10 @@
     "start": "node dist/src/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "prisma:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "db:seed": "node dist/prisma/seed.js"
   },
   "dependencies": {
