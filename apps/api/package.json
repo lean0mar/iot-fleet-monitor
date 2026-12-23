@@ -1,6 +1,6 @@
 {
   "name": "@fleet/api",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "NestJS backend: MQTT ingestion, presence, threshold alerts, REST and live stream.",
   "license": "MIT",

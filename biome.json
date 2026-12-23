@@ -81,7 +81,7 @@
       }
     },
     {
-      "includes": ["**/*.test.ts"],
+      "includes": ["**/*.spec.ts", "**/*.int-spec.ts", "**/*.test.ts", "**/*.test.tsx", "e2e/**"],
       "linter": {
         "rules": {
           "suspicious": {
