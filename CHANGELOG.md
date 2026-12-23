@@ -4,6 +4,20 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-23
+
+### Added
+
+- ✅ **Dashboard - Live**
+  - Readings, presence and alerts applied to the screen as they happen, without reloading
+  - Stream status in the header, and automatic reconnection with a full refresh once it is back
+  - A feed with the last MQTT messages
+- ✅ **Dashboard - Alerts**
+  - Active and recently resolved alerts in a side column, each one opening its device
+  - Alert history in the device details
+- ✅ **Dashboard - Fleet**
+  - Summary with active alerts, devices online, readings per minute and resolved alerts
+
 ## [0.7.0] - 2026-12-23
 
 ### Added
@@ -106,7 +120,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...v0.5.0
