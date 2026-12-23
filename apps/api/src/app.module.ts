@@ -6,7 +6,9 @@ import { LoggerModule } from 'nestjs-pino';
 import { AlertsModule } from '@api/alerts/alerts.module.js';
 import { getLoggerConfig, getRedisConfig, validateEnv } from '@api/config/index.js';
 import { DevicesModule } from '@api/devices/devices.module.js';
+import { FleetModule } from '@api/fleet/fleet.module.js';
 import { HealthModule } from '@api/health/health.module.js';
+import { LiveModule } from '@api/live/live.module.js';
 import { MqttModule } from '@api/mqtt/mqtt.module.js';
 import { PrismaModule } from '@api/prisma/prisma.module.js';
 import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
@@ -25,6 +27,8 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     DevicesModule,
     TelemetryModule,
     AlertsModule,
+    FleetModule,
+    LiveModule,
     HealthModule,
   ],
 })
