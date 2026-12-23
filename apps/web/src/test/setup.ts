@@ -1,5 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import { cleanup, configure } from '@testing-library/react';
+import { useLiveStore } from '@/modules/live/store/live.store';
+import { FakeEventSource } from './fake-event-source';
 import { server } from './server';
 
 class NoopResizeObserver {
@@ -12,7 +14,7 @@ const ASYNC_UTIL_TIMEOUT_MS = 10_000;
 
 configure({ asyncUtilTimeout: ASYNC_UTIL_TIMEOUT_MS });
 
-Object.assign(globalThis, { ResizeObserver: NoopResizeObserver });
+Object.assign(globalThis, { EventSource: FakeEventSource, ResizeObserver: NoopResizeObserver });
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null });
 
 const DIALOG_FOCUSABLE = 'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])';
@@ -45,6 +47,9 @@ beforeAll(() => server.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  FakeEventSource.instances = [];
+  FakeEventSource.pendingOpenFailures = 0;
   vi.useRealTimers();
+  useLiveStore.getState().reset();
 });
 afterAll(() => server.close());

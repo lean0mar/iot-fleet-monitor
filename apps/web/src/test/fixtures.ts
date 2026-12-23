@@ -1,8 +1,13 @@
 import {
+  ALERT_KINDS,
+  ALERT_STATUS,
   DEMO_TENANT,
   DEVICE_KINDS,
+  type IAlertResponse,
   type IDeviceResponse,
   type IFleetReadingsResponse,
+  type IFleetSummaryResponse,
+  type IPaginatedResponse,
   type IReadingPoint,
   type IReadingSeriesResponse,
   METRICS,
@@ -47,6 +52,28 @@ export const dock: IDeviceResponse = {
   openAlerts: 0,
 };
 
+export const openAlert: IAlertResponse = {
+  id: 'alert-1',
+  deviceId: coldRoom.id,
+  deviceName: coldRoom.name,
+  metric: METRICS.Temperature,
+  kind: ALERT_KINDS.High,
+  status: ALERT_STATUS.Open,
+  threshold: 8,
+  peakValue: 10.1,
+  lastValue: 9.4,
+  openedAt: NOW,
+  closedAt: null,
+};
+
+export const summary: IFleetSummaryResponse = {
+  devices: 2,
+  online: 1,
+  openAlerts: 1,
+  resolvedAlerts: 3,
+  readingsLastMinute: 412,
+};
+
 const points = (): IReadingPoint[] => [
   { t: new Date(Date.now() - 20_000).toISOString(), avg: 4.5, min: 4.4, max: 4.6, count: 5 },
   { t: new Date(Date.now() - 10_000).toISOString(), avg: 4.7, min: 4.6, max: 4.8, count: 5 },
@@ -65,4 +92,12 @@ export const fleetReadings = (): IFleetReadingsResponse => ({
   window: READING_WINDOWS.FifteenMinutes,
   bucketSeconds: 10,
   series: { [coldRoom.id]: points(), [dock.id]: points() },
+});
+
+export const paginated = <T>(items: T[], page = 1, limit = 10): IPaginatedResponse<T> => ({
+  items: items.slice((page - 1) * limit, page * limit),
+  total: items.length,
+  page,
+  limit,
+  totalPages: Math.ceil(items.length / limit),
 });
