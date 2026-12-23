@@ -32,3 +32,66 @@ jobs:
       - run: pnpm test
       - run: pnpm test:api-e2e
       - run: pnpm build
+
+  integration:
+    name: Integration (Mosquitto, TimescaleDB, Redis)
+    runs-on: ubuntu-latest
+    env:
+      PORT: 3000
+      DATABASE_URL: postgresql://fleet:fleet-demo-password@localhost:5432/fleet
+      REDIS_URL: redis://localhost:6379
+      MQTT_URL: mqtt://localhost:1883
+      MQTT_USERNAME: iot-backend
+      MQTT_PASSWORD: backend-demo-password
+      MQTT_CLIENT_ID_PREFIX: fleet-api-ci
+      DEVICE_PASSWORD: device-demo-password
+      LOG_LEVEL: warn
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the infrastructure
+        run: docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d --build --wait timescaledb redis mosquitto
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build, migrate and seed
+        run: |
+          pnpm --filter @fleet/contracts build
+          pnpm --filter @fleet/api exec prisma generate
+          pnpm --filter @fleet/api build
+          pnpm --filter @fleet/api db:deploy
+          pnpm --filter @fleet/api db:seed
+      - run: pnpm test:integration
+      - name: Broker and database logs
+        if: failure()
+        run: docker compose logs --no-color mosquitto timescaledb
+
+  e2e:
+    name: End to end (docker compose up)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start the whole stack
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile --filter @fleet/e2e
+      - run: pnpm --filter @fleet/e2e exec playwright install --with-deps chromium
+      - run: pnpm test:e2e
+        env:
+          CI: true
+      - name: Stack logs
+        if: failure()
+        run: docker compose logs --no-color
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: e2e/.artifacts
+          retention-days: 7
