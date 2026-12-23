@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-23
+
+### Added
+
+- ✅ **Dashboard - Devices**
+  - Fleet grouped by site, with the current value, state and a sparkline per device, and the safe range shaded when a reading leaves it
+  - Device details with a chart by metric and time window, its limits and the last time the device was seen, reachable by link
+  - Loading, error and empty states with a retry, and cards that work with keyboard, screen readers and voice control
+- ✅ **Dashboard - Foundation**
+  - React app with a header, a link to the API docs and self hosted fonts
+  - A mock mode (`VITE_MOCK_API`) that runs the dashboard against an in-browser simulation of the backend
+
 ## [0.6.0] - 2026-12-22
 
 ### Added
@@ -94,7 +106,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...v0.4.0
