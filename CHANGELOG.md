@@ -4,6 +4,16 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-22
+
+### Added
+
+- ✅ **API - Live**
+  - Server-Sent Events stream with readings, presence and alert changes, and a heartbeat that keeps idle connections open
+  - Live events shared between API replicas through Redis
+- ✅ **API - Fleet**
+  - Fleet summary with the devices online, open and resolved alerts and readings in the last minute
+
 ## [0.5.0] - 2026-12-22
 
 ### Added
@@ -84,7 +94,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.2.0...v0.3.0
