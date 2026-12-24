@@ -4,6 +4,19 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-24
+
+### Added
+
+- ✅ **Delivery - Docker Compose**
+  - The whole stack starts with `docker compose up`: TimescaleDB, Redis, Mosquitto, the API, the simulator and the dashboard
+  - Demo defaults for every setting, overridable from a `.env` file, and a dev override that exposes the database and Redis
+  - nginx in front of the dashboard and the API, with the live stream unbuffered
+- ✅ **Delivery - Tests**
+  - Integration tests of the path from a device to the database, against the real broker, TimescaleDB and Redis
+  - Playwright end to end tests on the running stack, with an axe check for WCAG 2.2 AA
+  - Both suites run in CI on every pull request
+
 ## [0.8.0] - 2026-12-23
 
 ### Added
@@ -120,7 +133,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.5.0...v0.6.0

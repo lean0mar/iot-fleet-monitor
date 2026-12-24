@@ -1,6 +1,6 @@
 {
   "name": "iot-fleet-monitor",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "Real-time IoT fleet monitor: MQTT telemetry, presence, threshold alerts and a live dashboard.",
   "license": "MIT",
@@ -9,10 +9,12 @@
     "node": ">=22.12"
   },
   "scripts": {
-    "build": "pnpm --filter @fleet/contracts build && pnpm -r --filter !@fleet/contracts build",
+    "build": "pnpm --filter @fleet/contracts build && pnpm -r --filter !@fleet/contracts --filter !@fleet/e2e build",
     "lint": "biome check .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm -r --filter !@fleet/e2e test",
+    "test:integration": "pnpm --filter @fleet/api test:integration",
+    "test:e2e": "pnpm --filter @fleet/e2e test",
     "lint:fix": "biome check --write .",
     "test:api-e2e": "pnpm --filter @fleet/api test:e2e"
   },

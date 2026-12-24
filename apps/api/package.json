@@ -1,6 +1,6 @@
 {
   "name": "@fleet/api",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": true,
   "description": "NestJS backend: MQTT ingestion, presence, threshold alerts, REST and live stream.",
   "license": "MIT",
@@ -9,9 +9,10 @@
     "start": "node dist/src/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
     "prisma:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts",
     "db:seed": "node dist/prisma/seed.js"
   },
   "dependencies": {
