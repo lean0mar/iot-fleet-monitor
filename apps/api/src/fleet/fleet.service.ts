@@ -5,17 +5,14 @@ import { TtlCache } from '@api/common/utils/index.js';
 import { DevicesService } from '@api/devices/devices.service.js';
 import { TelemetryService } from '@api/telemetry/telemetry.service.js';
 import {
-  FLEET_SUMMARY_CACHE_KEY,
-  FLEET_SUMMARY_CACHE_MAX_ENTRIES,
-  FLEET_SUMMARY_CACHE_TTL_MS,
+  READING_RATE_CACHE_KEY,
+  READING_RATE_CACHE_MAX_ENTRIES,
+  READING_RATE_CACHE_TTL_MS,
 } from './constants/fleet.constants.js';
 
 @Injectable()
 export class FleetService {
-  private readonly cache = new TtlCache<IFleetSummaryResponse>(
-    FLEET_SUMMARY_CACHE_TTL_MS,
-    FLEET_SUMMARY_CACHE_MAX_ENTRIES,
-  );
+  private readonly readingRate = new TtlCache<number>(READING_RATE_CACHE_TTL_MS, READING_RATE_CACHE_MAX_ENTRIES);
 
   constructor(
     private readonly devicesService: DevicesService,
@@ -24,20 +21,20 @@ export class FleetService {
   ) {}
 
   async summary(now = Date.now()): Promise<IFleetSummaryResponse> {
-    const cached = this.cache.get(FLEET_SUMMARY_CACHE_KEY, now);
-    if (cached) return cached;
-    const summary = await this.countSummary(now);
-    this.cache.set(FLEET_SUMMARY_CACHE_KEY, summary, now);
-    return summary;
-  }
-
-  private async countSummary(now: number): Promise<IFleetSummaryResponse> {
     const [presence, openAlerts, resolvedAlerts, readingsLastMinute] = await Promise.all([
       this.devicesService.countByPresence(),
       this.alertsService.countOpen(),
       this.alertsService.countResolved(),
-      this.telemetryService.countLastMinute(now),
+      this.countReadingsLastMinute(now),
     ]);
     return { devices: presence.total, online: presence.online, openAlerts, resolvedAlerts, readingsLastMinute };
+  }
+
+  private async countReadingsLastMinute(now: number): Promise<number> {
+    const cached = this.readingRate.get(READING_RATE_CACHE_KEY, now);
+    if (cached !== undefined) return cached;
+    const readings = await this.telemetryService.countLastMinute(now);
+    this.readingRate.set(READING_RATE_CACHE_KEY, readings, now);
+    return readings;
   }
 }
