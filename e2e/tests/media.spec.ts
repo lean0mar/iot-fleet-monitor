@@ -49,10 +49,8 @@ test('record demo media', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Close details' }).click();
   await expect(dialog).toBeHidden();
 
-  await expect(page.getByRole('region', { name: 'Recently resolved' }).getByText('Cold room 3')).toBeVisible({
-    timeout: ALERT_CYCLE_TIMEOUT_MS,
-  });
-  await expect(activeAlerts.getByText('Cold room 3')).toBeHidden();
+  await expect(activeAlerts.getByText('Cold room 3')).toBeHidden({ timeout: ALERT_CYCLE_TIMEOUT_MS });
+  await expect(page.getByRole('region', { name: 'Recently resolved' }).getByText('Cold room 3').first()).toBeVisible();
   await expect(deviceCardButton(page, 'Cold room 3')).toHaveAccessibleDescription($DeviceCardState.online);
   await page.screenshot({ path: `${MEDIA_DIR}/alert-resolved.png` });
 
