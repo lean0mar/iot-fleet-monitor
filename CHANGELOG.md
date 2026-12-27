@@ -4,6 +4,17 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-27
+
+### Added
+
+- ✅ **Delivery - README**
+  - Architecture, the decision behind each problem, MQTT topics, HTTP routes, tests by layer and configuration
+  - Quick start with one command, and a way to try the dashboard without Docker
+- ✅ **Delivery - Demo media**
+  - A GIF and two screenshots of the dashboard, recorded from the running stack
+  - Workflow that records them again on demand
+
 ## [0.9.0] - 2026-12-24
 
 ### Added
@@ -133,7 +144,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.9.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.6.0...v0.7.0

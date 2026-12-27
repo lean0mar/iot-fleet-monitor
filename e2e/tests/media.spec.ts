@@ -4,6 +4,7 @@ import {
   ALERT_CYCLE_TIMEOUT_MS,
   $DeviceCardState,
   FLEET_DEVICE_COUNT,
+  LIVE_FEED_SIZE,
   MEDIA_TEST_TIMEOUT_MS,
   MS_PER_SECOND,
   OFFLINE_TIMEOUT_MS,
@@ -18,6 +19,12 @@ test('record demo media', async ({ page }) => {
   const startedAt = Date.now();
   await page.goto('/');
   await expect(deviceCards(page)).toHaveCount(FLEET_DEVICE_COUNT);
+  const liveMessages = page.getByRole('region', { name: 'Live MQTT messages' }).getByRole('listitem');
+  await expect(liveMessages).toHaveCount(LIVE_FEED_SIZE);
+  await expect(deviceCardButton(page, 'Cold room 3')).toHaveAccessibleDescription($DeviceCardState.online, {
+    timeout: ALERT_CYCLE_TIMEOUT_MS,
+  });
+  const readyAtSeconds = (Date.now() - startedAt) / MS_PER_SECOND;
 
   const activeAlerts = page.getByRole('region', { name: 'Active alerts' });
   await expect(deviceCardButton(page, 'Cold room 3')).toHaveAccessibleDescription($DeviceCardState.alert, {
@@ -42,14 +49,12 @@ test('record demo media', async ({ page }) => {
   await dialog.getByRole('button', { name: 'Close details' }).click();
   await expect(dialog).toBeHidden();
 
-  await expect(page.getByRole('region', { name: 'Recently resolved' }).getByText('Cold room 3')).toBeVisible({
-    timeout: ALERT_CYCLE_TIMEOUT_MS,
-  });
-  await expect(activeAlerts.getByText('Cold room 3')).toBeHidden();
+  await expect(activeAlerts.getByText('Cold room 3')).toBeHidden({ timeout: ALERT_CYCLE_TIMEOUT_MS });
+  await expect(page.getByRole('region', { name: 'Recently resolved' }).getByText('Cold room 3').first()).toBeVisible();
   await expect(deviceCardButton(page, 'Cold room 3')).toHaveAccessibleDescription($DeviceCardState.online);
   await page.screenshot({ path: `${MEDIA_DIR}/alert-resolved.png` });
 
-  writeFileSync(`${MEDIA_DIR}/timeline.json`, JSON.stringify({ alertAtSeconds }));
+  writeFileSync(`${MEDIA_DIR}/timeline.json`, JSON.stringify({ readyAtSeconds, alertAtSeconds }));
   const video = page.video();
   await page.close();
   await video?.saveAs(`${MEDIA_DIR}/session.webm`);
