@@ -25,10 +25,9 @@ jobs:
         working-directory: e2e/.artifacts/media
         run: |
           sudo apt-get install -y --no-install-recommends ffmpeg > /dev/null
-          ALERT_AT=$(node -p "require('./timeline.json').alertAtSeconds")
-          START=$(node -p "Math.max(0, $ALERT_AT - 8)")
-          ffmpeg -y -ss "$START" -t 12 -i session.webm -vf "fps=10,scale=880:-1:flags=lanczos,palettegen=stats_mode=diff" palette.png
-          ffmpeg -y -ss "$START" -t 12 -i session.webm -i palette.png -lavfi "fps=10,scale=880:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a" demo.gif
+          START=$(node -p "const { readyAtSeconds, alertAtSeconds } = require('./timeline.json'); Math.max(readyAtSeconds, alertAtSeconds - 4)")
+          ffmpeg -y -ss "$START" -t 14 -i session.webm -vf "fps=10,scale=880:-1:flags=lanczos,palettegen=stats_mode=diff" palette.png
+          ffmpeg -y -ss "$START" -t 14 -i session.webm -i palette.png -lavfi "fps=10,scale=880:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=sierra2_4a" demo.gif
           rm palette.png
       - uses: actions/upload-artifact@v7
         with:
