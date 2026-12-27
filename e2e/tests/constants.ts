@@ -12,6 +12,8 @@ export const SCRIPTED_ALERT_TEST_TIMEOUT_MS = 300_000;
 
 export const FLEET_DEVICE_COUNT = 8;
 
+export const LIVE_FEED_SIZE = 8;
+
 export const MEDIA_TEST_TIMEOUT_MS = 3 * ALERT_CYCLE_TIMEOUT_MS;
 
 export const MS_PER_SECOND = 1_000;
