@@ -4,6 +4,13 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.1] - 2026-12-27
+
+### Fixed
+
+- 🐛 **API - Fleet**
+  - Active alerts and online devices in the fleet summary are up to date on every request, so the dashboard counters change as soon as an alert opens or a device goes offline
+
 ## [0.10.0] - 2026-12-27
 
 ### Added
@@ -144,7 +151,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.1...HEAD
+[0.10.1]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.7.0...v0.8.0
