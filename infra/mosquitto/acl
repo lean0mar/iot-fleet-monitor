@@ -1,0 +1,10 @@
+user iot-backend
+topic read v1/+/devices/+/telemetry/+
+topic read v1/+/devices/+/status
+topic read v1/+/devices/+/commands/+/ack
+topic write v1/+/devices/+/commands/+
+
+pattern write v1/demo/devices/%u/telemetry/+
+pattern readwrite v1/demo/devices/%u/status
+pattern read v1/demo/devices/%u/commands/+
+pattern write v1/demo/devices/%u/commands/+/ack

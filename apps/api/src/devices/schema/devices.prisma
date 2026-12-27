@@ -1,0 +1,25 @@
+enum DeviceKind {
+  COLD_ROOM
+  FREEZER
+  AMBIENT
+}
+
+model Device {
+  id                  String     @id
+  tenant              String
+  name                String
+  location            String
+  kind                DeviceKind
+  online              Boolean    @default(false)
+  statusChangedAt     DateTime?  @db.Timestamptz(3)
+  lastSeenAt          DateTime?  @db.Timestamptz(3)
+  telemetryIntervalMs Int        @default(2000)
+  createdAt           DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
+
+  latest DeviceMetricLatest[]
+  rules  AlertRule[]
+  alerts Alert[]
+
+  @@index([tenant])
+}
