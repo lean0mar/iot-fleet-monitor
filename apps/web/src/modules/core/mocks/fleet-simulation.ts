@@ -144,6 +144,7 @@ export class FleetSimulation {
       intervalMs,
       status: COMMAND_STATUS.Pending,
       reason: null,
+      sentBy: null,
       issuedAt: new Date().toISOString(),
       resolvedAt: null,
     };

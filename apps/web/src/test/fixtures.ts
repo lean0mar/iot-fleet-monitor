@@ -76,6 +76,7 @@ export const pendingCommand: ICommandResponse = {
   intervalMs: 5_000,
   status: COMMAND_STATUS.Pending,
   reason: null,
+  sentBy: 'demo',
   issuedAt: NOW,
   resolvedAt: null,
 };

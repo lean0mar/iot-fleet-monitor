@@ -59,6 +59,7 @@ describe('applyLiveEvents', () => {
           intervalMs: 5_000,
           status,
           reason: null,
+          sentBy: 'demo',
           issuedAt: '',
           resolvedAt: null,
         },
