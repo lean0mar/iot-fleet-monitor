@@ -36,6 +36,7 @@ test('record demo media', async ({ page }) => {
   });
   await expect(activeAlerts.getByText('Cold room 3')).toBeVisible();
   await expect(page.getByRole('status').filter({ hasText: 'Live' })).toBeVisible();
+  await expect(page.getByText(`${FLEET_DEVICE_COUNT - 1} / ${FLEET_DEVICE_COUNT}`)).toBeVisible();
   await expect(page.getByText('Readings per minute')).toBeVisible();
   await page.screenshot({ path: `${MEDIA_DIR}/dashboard.png` });
 
