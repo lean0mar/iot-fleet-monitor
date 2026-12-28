@@ -4,6 +4,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { LoggerModule } from 'nestjs-pino';
 import { AlertsModule } from '@api/alerts/alerts.module.js';
+import { CommandsModule } from '@api/commands/commands.module.js';
 import { getLoggerConfig, getRedisConfig, validateEnv } from '@api/config/index.js';
 import { DevicesModule } from '@api/devices/devices.module.js';
 import { FleetModule } from '@api/fleet/fleet.module.js';
@@ -27,6 +28,7 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     DevicesModule,
     TelemetryModule,
     AlertsModule,
+    CommandsModule,
     FleetModule,
     LiveModule,
     HealthModule,
