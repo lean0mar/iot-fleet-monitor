@@ -69,6 +69,7 @@ const CommandSchema = z.object({
   intervalMs: z.number().nullable(),
   status: z.enum(Object.values(COMMAND_STATUS)),
   reason: z.string().nullable(),
+  sentBy: z.string().nullable(),
   issuedAt: z.string(),
   resolvedAt: z.string().nullable(),
 }) satisfies z.ZodType<ICommandResponse>;

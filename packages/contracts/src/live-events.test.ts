@@ -20,6 +20,7 @@ describe('parseLiveEvent', () => {
         intervalMs: 5_000,
         status: 'done',
         reason: null,
+        sentBy: 'demo',
         issuedAt: '2026-12-28T12:00:00.000Z',
         resolvedAt: '2026-12-28T12:00:01.000Z',
       },
