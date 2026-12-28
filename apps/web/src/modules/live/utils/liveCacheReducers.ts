@@ -2,7 +2,9 @@ import {
   ALERT_KINDS,
   ALERT_STATUS,
   type AlertKind,
+  COMMAND_STATUS,
   type IAlertResponse,
+  type ICommandResponse,
   type IDeviceResponse,
   type IFleetReadingsResponse,
   type ILivePresence,
@@ -62,6 +64,14 @@ export const withOpenAlertDelta = (
 ): IDeviceResponse[] | undefined =>
   updateDevice(devices, deviceId, (device) => ({ ...device, openAlerts: Math.max(0, device.openAlerts + delta) }));
 
+const withCommandResult = (
+  devices: IDeviceResponse[] | undefined,
+  { deviceId, status, intervalMs }: ICommandResponse,
+): IDeviceResponse[] | undefined =>
+  status === COMMAND_STATUS.Done && intervalMs !== null
+    ? updateDevice(devices, deviceId, (device) => ({ ...device, telemetryIntervalMs: intervalMs }))
+    : devices;
+
 export const withDeviceEvent = (
   devices: IDeviceResponse[] | undefined,
   event: LiveEvent,
@@ -75,6 +85,8 @@ export const withDeviceEvent = (
       return withOpenAlertDelta(devices, event.data.deviceId, 1);
     case LIVE_EVENTS.AlertClosed:
       return withOpenAlertDelta(devices, event.data.deviceId, -1);
+    case LIVE_EVENTS.CommandChanged:
+      return withCommandResult(devices, event.data);
   }
 };
 
