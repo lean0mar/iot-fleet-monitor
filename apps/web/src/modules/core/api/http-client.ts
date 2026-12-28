@@ -41,3 +41,5 @@ export const httpPost = <T>(path: string, payload: object): Promise<T> =>
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
+
+export const httpDelete = (path: string): Promise<unknown> => request(path, { method: 'DELETE' });

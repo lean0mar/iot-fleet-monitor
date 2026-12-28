@@ -5,6 +5,7 @@ export const $Endpoints = {
   readings: '/readings',
   alerts: '/alerts',
   fleetSummary: '/fleet/summary',
+  session: '/session',
   live: '/live',
   docs: '/docs',
 } as const;
