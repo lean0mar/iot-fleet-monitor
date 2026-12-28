@@ -37,7 +37,7 @@ describe('DashboardPage: device commands', () => {
     const user = userEvent.setup();
     const backend = acceptCommands();
     const dialog = await openDevice(coldRoom);
-    const field = within(dialog).getByRole('spinbutton', { name: 'Report every (seconds)' });
+    const field = await within(dialog).findByRole('spinbutton', { name: 'Report every (seconds)' });
     expect(field).toHaveValue(2);
     expect(await within(dialog).findByText('No commands sent to this device yet.')).toBeInTheDocument();
 
@@ -47,6 +47,7 @@ describe('DashboardPage: device commands', () => {
     const history = within(dialog).getByRole('region', { name: 'Latest commands' });
     const entry = await within(history).findByRole('listitem');
     expect(entry).toHaveTextContent('Report every 5 s');
+    expect(entry).toHaveTextContent('by demo');
     expect(entry).toHaveTextContent('Pending');
     expect(backend.sent).toEqual([{ name: 'set-interval', intervalMs: 5_000 }]);
 
@@ -65,7 +66,7 @@ describe('DashboardPage: device commands', () => {
     const user = userEvent.setup();
     const backend = acceptCommands();
     const dialog = await openDevice(coldRoom);
-    const field = within(dialog).getByRole('spinbutton', { name: 'Report every (seconds)' });
+    const field = await within(dialog).findByRole('spinbutton', { name: 'Report every (seconds)' });
 
     await user.clear(field);
     if (value) await user.type(field, value);
@@ -80,7 +81,7 @@ describe('DashboardPage: device commands', () => {
     const user = userEvent.setup();
     const backend = acceptCommands();
     const dialog = await openDevice(coldRoom);
-    const reboot = within(dialog).getByRole('button', { name: 'Reboot' });
+    const reboot = await within(dialog).findByRole('button', { name: 'Reboot' });
 
     await user.click(reboot);
     const question = within(dialog).getByRole('group', { name: /^Reboot Cold room 3\?/ });
@@ -100,9 +101,11 @@ describe('DashboardPage: device commands', () => {
     const backend = acceptCommands();
     const dialog = await openDevice(dock);
 
-    expect(within(dialog).getByText('The device is offline. You can control it once it is back.')).toBeInTheDocument();
+    expect(
+      await within(dialog).findByText('The device is offline. You can control it once it is back.'),
+    ).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
-    await user.click(within(dialog).getByRole('button', { name: 'Reboot' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Reboot' }));
 
     expect(within(dialog).queryByRole('button', { name: 'Reboot now' })).not.toBeInTheDocument();
     expect(backend.sent).toEqual([]);
@@ -117,7 +120,7 @@ describe('DashboardPage: device commands', () => {
     );
     const dialog = await openDevice(coldRoom);
 
-    await user.click(within(dialog).getByRole('button', { name: 'Apply' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Apply' }));
 
     expect(await within(dialog).findByRole('alert')).toHaveTextContent(
       'The device went offline, so the command was not sent.',
@@ -155,7 +158,7 @@ describe('DashboardPage: device commands', () => {
   it('has no accessibility violations while it asks for confirmation', async () => {
     const user = userEvent.setup();
     const dialog = await openDevice(coldRoom);
-    await user.click(within(dialog).getByRole('button', { name: 'Reboot' }));
+    await user.click(await within(dialog).findByRole('button', { name: 'Reboot' }));
 
     await expectNoAxeViolations();
   });

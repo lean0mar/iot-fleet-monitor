@@ -1,7 +1,7 @@
 import clsx from 'clsx';
 import { type FormEvent, useId, useState } from 'react';
 import { Button } from '@/modules/core/components';
-import { MS_PER_SECOND } from '@/modules/core/constants';
+import { FIELD_CLASSES, FIELD_LABEL_CLASSES, getFieldBorderClass, MS_PER_SECOND } from '@/modules/core/constants';
 import { INTERVAL_FIELD_ERROR, INTERVAL_LIMITS_SECONDS } from '../constants';
 import { parseIntervalSeconds } from '../utils';
 
@@ -27,7 +27,7 @@ export const IntervalForm = ({ intervalMs, isDisabled, onSubmit }: IIntervalForm
 
   return (
     <form noValidate onSubmit={handleSubmit} className="flex flex-col gap-2">
-      <label htmlFor={fieldId} className="text-sm font-medium text-ink-300">
+      <label htmlFor={fieldId} className={FIELD_LABEL_CLASSES}>
         Report every (seconds)
       </label>
       <div className="flex items-center gap-2">
@@ -45,10 +45,7 @@ export const IntervalForm = ({ intervalMs, isDisabled, onSubmit }: IIntervalForm
             setDraft(event.target.value);
             setHasError(false);
           }}
-          className={clsx(
-            'h-10 w-24 rounded-md border bg-ink-900 px-3 text-sm text-ink-100 tabular read-only:opacity-60',
-            hasError ? 'border-alert' : 'border-ink-500',
-          )}
+          className={clsx(FIELD_CLASSES, 'w-24 tabular read-only:opacity-60', getFieldBorderClass(hasError))}
         />
         <Button type="submit" aria-disabled={isDisabled}>
           Apply

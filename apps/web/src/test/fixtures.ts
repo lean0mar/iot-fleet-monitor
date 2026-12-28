@@ -13,6 +13,7 @@ import {
   type IPaginatedResponse,
   type IReadingPoint,
   type IReadingSeriesResponse,
+  type ISessionResponse,
   METRICS,
   READING_WINDOWS,
 } from '@fleet/contracts';
@@ -68,6 +69,8 @@ export const openAlert: IAlertResponse = {
   openedAt: NOW,
   closedAt: null,
 };
+
+export const demoSession: ISessionResponse = { username: 'demo', expiresAt: NOW };
 
 export const pendingCommand: ICommandResponse = {
   id: 'command-1',

@@ -1,4 +1,4 @@
-import { ApiError } from '@/modules/core/api';
+import { ApiError, SESSION_REQUIRED_ERROR } from '@/modules/core/api';
 import { isKeyOf } from '@/modules/core/utils';
 
 export const DEVICE_OFFLINE_ERROR = {
@@ -9,6 +9,7 @@ export const DEVICE_OFFLINE_ERROR = {
 
 const COMMAND_ERROR_MESSAGE_MAP = {
   [DEVICE_OFFLINE_ERROR.code]: 'The device went offline, so the command was not sent.',
+  [SESSION_REQUIRED_ERROR.code]: 'Your session has expired, so the command was not sent. Sign in again.',
   COMMAND_NOT_SENT: 'The command could not reach the device. Try again in a moment.',
 } as const;
 
