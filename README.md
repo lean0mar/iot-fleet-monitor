@@ -30,10 +30,10 @@ pnpm --filter @fleet/web dev   # http://localhost:5173
 
 ## 🧭 What you are looking at
 
-|                                                                                                   |                                                                                  |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| ![Fleet dashboard](docs/media/dashboard.png)                                                      | ![Device details](docs/media/device-details.png)                                 |
-| Eight devices with presence, live values and sparklines, the fleet summary and the active alerts. | A device's readings bucketed by TimescaleDB, its safe range and threshold lines. |
+|                                                                                                   |                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ![Fleet dashboard](docs/media/dashboard.png)                                                      | ![Device details](docs/media/device-details.png)                                                                          |
+| Eight devices with presence, live values and sparklines, the fleet summary and the active alerts. | A device's readings bucketed by TimescaleDB, its threshold lines, and the controls that change its interval or reboot it. |
 
 ---
 
