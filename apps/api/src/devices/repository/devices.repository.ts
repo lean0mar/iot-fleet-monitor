@@ -31,6 +31,10 @@ export class DevicesRepository {
     return count > 0;
   }
 
+  async setTelemetryInterval(id: string, telemetryIntervalMs: number): Promise<void> {
+    await this.prisma.device.updateMany({ where: { id }, data: { telemetryIntervalMs } });
+  }
+
   async touchLastSeen(id: string, seenAt: Date): Promise<void> {
     await this.prisma.device.updateMany({
       where: { id, OR: [{ lastSeenAt: null }, { lastSeenAt: { lt: seenAt } }] },
