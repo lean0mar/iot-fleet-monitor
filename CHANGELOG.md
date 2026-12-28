@@ -4,6 +4,18 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.10.2] - 2026-12-28
+
+### Changed
+
+- 🐳 **Delivery - Docker images**
+  - The first build takes about 40% less on a small server, and a change in the code no longer reinstalls the dependencies
+
+### Fixed
+
+- 🐛 **Delivery - Docker images**
+  - The API and simulator images carry exactly the versions in the lockfile, the same ones the tests run with
+
 ## [0.10.1] - 2026-12-27
 
 ### Fixed
@@ -151,7 +163,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.1...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.2...HEAD
+[0.10.2]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.8.0...v0.9.0

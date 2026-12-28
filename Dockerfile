@@ -3,28 +3,41 @@ ENV PNPM_HOME=/pnpm PATH=/pnpm:$PATH COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable
 WORKDIR /repo
 
-FROM base AS build
+FROM base AS manifests
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json ./
 COPY packages/contracts/package.json packages/contracts/
 COPY apps/api/package.json apps/api/
 COPY apps/simulator/package.json apps/simulator/
 COPY apps/web/package.json apps/web/
 COPY e2e/package.json e2e/
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store pnpm install --frozen-lockfile
+
+FROM manifests AS build
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --frozen-lockfile --filter "!@fleet/e2e"
 COPY . .
 RUN pnpm --filter @fleet/contracts build \
  && pnpm --filter @fleet/api exec prisma generate \
  && pnpm --filter @fleet/api build \
  && pnpm --filter @fleet/simulator build \
  && pnpm --filter @fleet/web build
+
+FROM manifests AS api-dependencies
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
-    pnpm --filter @fleet/api deploy --prod --legacy /out/api \
- && pnpm --filter @fleet/simulator deploy --prod --legacy /out/simulator
+    pnpm install --prod --frozen-lockfile --filter "@fleet/api..."
+
+FROM manifests AS simulator-dependencies
+RUN --mount=type=cache,id=pnpm,target=/pnpm/store \
+    pnpm install --prod --frozen-lockfile --filter "@fleet/simulator..."
 
 FROM node:24-alpine AS api
 ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build --chown=node:node /out/api ./
+WORKDIR /app/apps/api
+COPY --from=api-dependencies --chown=node:node /repo /app
+COPY --from=build --chown=node:node /repo/packages/contracts/dist /app/packages/contracts/dist
+COPY --chown=node:node apps/api/prisma.config.ts ./
+COPY --chown=node:node apps/api/prisma ./prisma
+COPY --chown=node:node apps/api/src ./src
+COPY --from=build --chown=node:node /repo/apps/api/dist ./dist
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=5s --timeout=3s --start-period=20s --retries=12 \
@@ -33,8 +46,10 @@ CMD ["sh", "-c", "node_modules/.bin/prisma migrate deploy && node dist/prisma/se
 
 FROM node:24-alpine AS simulator
 ENV NODE_ENV=production
-WORKDIR /app
-COPY --from=build --chown=node:node /out/simulator ./
+WORKDIR /app/apps/simulator
+COPY --from=simulator-dependencies --chown=node:node /repo /app
+COPY --from=build --chown=node:node /repo/packages/contracts/dist /app/packages/contracts/dist
+COPY --from=build --chown=node:node /repo/apps/simulator/dist ./dist
 USER node
 CMD ["node", "dist/main.js"]
 
