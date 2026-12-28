@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   ALERT_CYCLE_TIMEOUT_MS,
   $ApiPaths,
+  DEMO_CREDENTIALS,
   $DeviceCardState,
   FLEET_DEVICE_COUNT,
   OFFLINE_TIMEOUT_MS,
@@ -48,6 +49,7 @@ test.describe('fleet dashboard', () => {
   });
 
   test('changes the interval of a device and reboots it from its details', async ({ page }) => {
+    await page.request.post($ApiPaths.session, { data: DEMO_CREDENTIALS });
     await page.goto('/?device=freezer-02');
 
     const dialog = page.getByRole('dialog', { name: 'Freezer 2' });

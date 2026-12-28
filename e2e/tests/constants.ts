@@ -21,6 +21,12 @@ export const MS_PER_SECOND = 1_000;
 export const $ApiPaths = {
   health: '/api/health',
   docs: '/api/docs',
+  session: '/api/session',
 } as const;
+
+export const DEMO_CREDENTIALS = {
+  username: process.env.DEMO_USERNAME ?? 'demo',
+  password: process.env.DEMO_PASSWORD ?? 'demo-password',
+};
 
 export const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];

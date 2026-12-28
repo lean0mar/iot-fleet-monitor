@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
-import type { INestApplication } from '@nestjs/common';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { MqttClient } from 'mqtt';
 import request from 'supertest';
 import { DEMO_TENANT, DEVICE_TOPICS } from '@fleet/contracts';
@@ -20,13 +20,13 @@ const reading = (value: number, ts = Date.now(), msgId: string = randomUUID()): 
   JSON.stringify({ msgId, ts, value, unit: '°C' });
 
 describe('telemetry pipeline (integration)', () => {
-  let app: INestApplication;
+  let app: NestExpressApplication;
   let prisma: PrismaService;
   const clients: MqttClient[] = [];
 
   beforeAll(async () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-    app = moduleRef.createNestApplication();
+    app = moduleRef.createNestApplication<NestExpressApplication>();
     await configureApp(app);
     await app.init();
     prisma = app.get(PrismaService);
