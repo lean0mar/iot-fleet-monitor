@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import { INLINE_STATE_TONE_MAP } from '../constants';
 import type { InlineStateTone } from '../interfaces';
+import { Button } from './Button';
 
 interface IInlineStateProps {
   title: string;
@@ -24,15 +25,9 @@ export const InlineState = ({
       <p className={clsx('text-sm font-medium', titleClass)}>{title}</p>
       {description && <p className="text-sm text-ink-500">{description}</p>}
       {onRetry && (
-        <button
-          type="button"
-          onClick={onRetry}
-          disabled={isRetrying}
-          aria-busy={isRetrying}
-          className="mt-2 inline-flex h-10 items-center rounded-md border border-ink-700 px-4 text-sm text-ink-100 hover:bg-ink-750 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent"
-        >
+        <Button onClick={onRetry} disabled={isRetrying} aria-busy={isRetrying} className="mt-2">
           Try again
-        </button>
+        </Button>
       )}
     </div>
   );
