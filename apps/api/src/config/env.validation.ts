@@ -18,6 +18,10 @@ const EnvSchema = z.object({
   DEMO_USERNAME: z.string().min(1),
   DEMO_PASSWORD: z.string().min(1),
   SESSION_COOKIE_SECURE: z.stringbool(),
+  ALERT_WEBHOOK_URL: z
+    .union([z.literal(''), z.url({ protocol: /^https?$/ })], CONFIG_MESSAGES.INVALID_WEBHOOK_URL)
+    .optional()
+    .transform((value) => value || undefined),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

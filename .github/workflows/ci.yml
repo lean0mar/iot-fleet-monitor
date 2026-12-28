@@ -48,6 +48,7 @@ jobs:
       DEMO_USERNAME: demo
       DEMO_PASSWORD: demo-password
       SESSION_COOKIE_SECURE: false
+      ALERT_WEBHOOK_URL: http://127.0.0.1:9099/hooks/secret-token
       LOG_LEVEL: warn
     steps:
       - uses: actions/checkout@v7
