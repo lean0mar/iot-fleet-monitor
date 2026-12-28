@@ -18,10 +18,11 @@ import { StatusPill } from './StatusPill';
 
 interface IDeviceDetailsProps {
   device: IDeviceResponse;
+  controls?: ReactNode;
   history?: ReactNode;
 }
 
-export const DeviceDetails = ({ device, history }: IDeviceDetailsProps) => {
+export const DeviceDetails = ({ device, controls, history }: IDeviceDetailsProps) => {
   const [metric, setMetric] = useState<Metric>(PRIMARY_METRIC);
   const state = getDeviceState(device);
   const rule = findRule(device, metric);
@@ -64,6 +65,8 @@ export const DeviceDetails = ({ device, history }: IDeviceDetailsProps) => {
       />
 
       <DeviceStats device={device} excludedMetric={metric} />
+
+      {controls}
 
       {history}
     </div>
