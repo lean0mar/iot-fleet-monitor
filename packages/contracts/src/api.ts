@@ -91,6 +91,23 @@ export interface ICommandResponse {
   resolvedAt: string | null;
 }
 
+export const NOTIFICATION_EVENTS = { AlertOpened: 'alert-opened', AlertClosed: 'alert-closed' } as const;
+export type NotificationEvent = (typeof NOTIFICATION_EVENTS)[keyof typeof NOTIFICATION_EVENTS];
+
+export interface IFailedNotificationResponse {
+  id: string;
+  event: NotificationEvent;
+  deviceId: string;
+  deviceName: string;
+  attempts: number;
+  reason: string;
+  failedAt: string;
+}
+
+export interface IRetriedNotificationsResponse {
+  retried: number;
+}
+
 export interface ISessionResponse {
   username: string | null;
   expiresAt: string | null;
