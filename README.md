@@ -15,6 +15,8 @@ docker compose up
 
 Open **http://localhost:8080**. Within a minute, _Cold room 3_ climbs above 8 °C, turns red and opens an alert; a few seconds later the _Loading dock_ loses power and goes offline. Both recover on their own, and the story repeats every three minutes. No accounts, keys or paid services involved.
 
+The first run downloads and builds the images, which takes from two to five minutes depending on the machine and the connection. After that it starts in seconds.
+
 **No Docker?** The dashboard also runs on its own against an in-browser simulation of the backend: same fleet, same scripted story, same alert rule, same response shapes.
 
 ```bash
