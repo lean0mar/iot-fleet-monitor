@@ -8,9 +8,11 @@ import {
   ApiOperation,
   ApiParam,
   ApiServiceUnavailableResponse,
+  ApiUnauthorizedResponse,
 } from '@nestjs/swagger';
 import { COMMON_ERRORS } from '@api/common/constants/index.js';
 import { DEVICES_ERRORS } from '@api/devices/constants/devices.constants.js';
+import { SESSIONS_ERRORS } from '@api/sessions/constants/sessions.constants.js';
 import { COMMANDS_ERRORS, RECENT_COMMANDS_LIMIT } from '../constants/commands.constants.js';
 import { COMMAND_LIST_RESPONSE_SCHEMA, COMMAND_RESPONSE_SCHEMA } from './commands-response.schema.js';
 
@@ -34,6 +36,7 @@ export class CommandsSwagger {
         description: `${COMMON_ERRORS.INVALID_DEVICE_ID.code} or ${COMMON_ERRORS.VALIDATION.code}`,
       }),
       ApiNotFoundResponse({ description: DEVICES_ERRORS.NOT_FOUND.code }),
+      ApiUnauthorizedResponse({ description: SESSIONS_ERRORS.REQUIRED.code }),
       ApiConflictResponse({ description: COMMANDS_ERRORS.DEVICE_OFFLINE.code }),
       ApiServiceUnavailableResponse({ description: COMMANDS_ERRORS.NOT_SENT.code }),
     );

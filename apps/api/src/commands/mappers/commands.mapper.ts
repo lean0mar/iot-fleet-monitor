@@ -63,6 +63,7 @@ export class CommandsMapper {
       intervalMs: command.intervalMs,
       status: CommandsMapper.STATUS_FROM_DB[command.status],
       reason: command.reason,
+      sentBy: command.sentBy,
       issuedAt: command.issuedAt,
       resolvedAt: command.resolvedAt,
     };
@@ -84,6 +85,7 @@ export class CommandsMapper {
       intervalMs: record.intervalMs,
       status: record.status,
       reason: record.reason,
+      sentBy: record.sentBy,
       issuedAt: record.issuedAt.toISOString(),
       resolvedAt: record.resolvedAt?.toISOString() ?? null,
     };

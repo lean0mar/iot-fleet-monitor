@@ -14,6 +14,7 @@ export class CommandsRepository {
         deviceId: data.deviceId,
         name: CommandsMapper.toDbName(data.name),
         intervalMs: data.intervalMs,
+        sentBy: data.sentBy,
         issuedAt: data.issuedAt,
       },
     });

@@ -41,11 +41,16 @@ export class CommandsService {
     return commands.map((command) => CommandsMapper.toResponse(command));
   }
 
-  async send(deviceId: string, request: CommandRequest, issuedAt = new Date()): Promise<ICommandResponse> {
+  async send(
+    deviceId: string,
+    request: CommandRequest,
+    sentBy: string,
+    issuedAt = new Date(),
+  ): Promise<ICommandResponse> {
     const device = await this.devicesService.findOne(deviceId);
     if (!device.online) throw new AppException(COMMANDS_ERRORS.DEVICE_OFFLINE);
 
-    const command = await this.commandsRepository.create(buildCommandCreateData(deviceId, request, issuedAt));
+    const command = await this.commandsRepository.create(buildCommandCreateData(deviceId, request, sentBy, issuedAt));
     const response = CommandsMapper.toResponse(command);
     this.eventEmitter.emit(DOMAIN_EVENTS.CommandChanged, response);
     await this.publish(device.tenant, command);

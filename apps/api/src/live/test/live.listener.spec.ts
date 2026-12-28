@@ -36,6 +36,7 @@ const COMMAND: ICommandResponse = {
   intervalMs: null,
   status: COMMAND_STATUS.Pending,
   reason: null,
+  sentBy: 'demo',
   issuedAt: RECORDED_AT,
   resolvedAt: null,
 };

@@ -17,6 +17,7 @@ model DeviceCommand {
   intervalMs Int?
   status     CommandStatus @default(PENDING)
   reason     String?
+  sentBy     String?
   issuedAt   DateTime      @db.Timestamptz(3)
   resolvedAt DateTime?     @db.Timestamptz(3)
   createdAt  DateTime      @default(now()) @db.Timestamptz(3)

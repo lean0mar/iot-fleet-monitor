@@ -10,6 +10,7 @@ export const COMMAND_RESPONSE_SCHEMA: SchemaObject = {
     intervalMs: { type: 'number', nullable: true, example: 5_000 },
     status: { type: 'string', enum: Object.values(COMMAND_STATUS) },
     reason: { type: 'string', nullable: true, example: null },
+    sentBy: { type: 'string', nullable: true, example: 'demo' },
     issuedAt: { type: 'string', format: 'date-time' },
     resolvedAt: { type: 'string', format: 'date-time', nullable: true },
   },
