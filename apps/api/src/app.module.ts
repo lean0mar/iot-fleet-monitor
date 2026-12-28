@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { BullModule } from '@nestjs/bullmq';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
+import { ScheduleModule } from '@nestjs/schedule';
 import { LoggerModule } from 'nestjs-pino';
 import { AlertsModule } from '@api/alerts/alerts.module.js';
 import { CommandsModule } from '@api/commands/commands.module.js';
@@ -19,6 +20,7 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     ConfigModule.forRoot({ isGlobal: true, validate: validateEnv }),
     LoggerModule.forRootAsync({ inject: [ConfigService], useFactory: getLoggerConfig }),
     EventEmitterModule.forRoot(),
+    ScheduleModule.forRoot(),
     BullModule.forRootAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({ connection: getRedisConfig(configService) }),

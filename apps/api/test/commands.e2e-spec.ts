@@ -2,7 +2,7 @@ import type { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { vi, type Mock } from 'vitest';
 import { COMMAND_NAMES } from '@fleet/contracts';
-import { CommandsController } from '@api/commands/commands.controller.js';
+import { CommandsController } from '@api/commands/controllers/index.js';
 import { CommandsService } from '@api/commands/commands.service.js';
 import { COMMANDS_ERRORS } from '@api/commands/constants/commands.constants.js';
 import { COMMON_ERRORS } from '@api/common/constants/index.js';
@@ -15,14 +15,23 @@ const COMMAND = { id: 'c-1', deviceId: 'cold-room-03', name: COMMAND_NAMES.Reboo
 describe('CommandsController (e2e)', () => {
   let app: INestApplication;
   let send: Mock;
+  let findRecent: Mock;
 
   beforeEach(async () => {
     send = vi.fn().mockResolvedValue(COMMAND);
-    app = await createE2eApp(CommandsController, [{ provide: CommandsService, useValue: { send } }]);
+    findRecent = vi.fn().mockResolvedValue([COMMAND]);
+    app = await createE2eApp(CommandsController, [{ provide: CommandsService, useValue: { send, findRecent } }]);
   });
 
   afterEach(async () => {
     await app.close();
+  });
+
+  it('GET lists the last commands of the device', async () => {
+    const response = await request(app.getHttpServer()).get(ROUTE).expect(200);
+
+    expect(response.body).toEqual([COMMAND]);
+    expect(findRecent).toHaveBeenCalledWith('cold-room-03');
   });
 
   it('POST accepts a command and answers it as pending', async () => {

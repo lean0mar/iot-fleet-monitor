@@ -25,4 +25,5 @@ model DeviceCommand {
   device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
 
   @@index([deviceId, issuedAt(sort: Desc)])
+  @@index([status, issuedAt])
 }

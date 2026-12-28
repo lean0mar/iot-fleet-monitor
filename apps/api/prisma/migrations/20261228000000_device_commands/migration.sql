@@ -19,4 +19,6 @@ CREATE TABLE "DeviceCommand" (
 
 CREATE INDEX "DeviceCommand_deviceId_issuedAt_idx" ON "DeviceCommand"("deviceId", "issuedAt" DESC);
 
+CREATE INDEX "DeviceCommand_status_issuedAt_idx" ON "DeviceCommand"("status", "issuedAt");
+
 ALTER TABLE "DeviceCommand" ADD CONSTRAINT "DeviceCommand_deviceId_fkey" FOREIGN KEY ("deviceId") REFERENCES "Device"("id") ON DELETE CASCADE ON UPDATE CASCADE;

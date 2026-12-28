@@ -1,7 +1,9 @@
 import { Logger } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { Test } from '@nestjs/testing';
 import { vi, type Mock } from 'vitest';
 import { COMMAND_NAMES, COMMAND_STATUS } from '@fleet/contracts';
+import { DOMAIN_EVENTS } from '@api/common/constants/index.js';
 import { AppException } from '@api/common/exceptions/app.exception.js';
 import { DEVICES_ERRORS } from '@api/devices/constants/devices.constants.js';
 import { DevicesService } from '@api/devices/devices.service.js';
@@ -11,9 +13,10 @@ import {
   COMMAND_FAILURE_REASONS,
   COMMAND_PUBLISH_TIMEOUT_MS,
   COMMANDS_ERRORS,
+  RECENT_COMMANDS_LIMIT,
 } from '../constants/commands.constants.js';
 import { CommandsRepository } from '../repository/commands.repository.js';
-import type { CommandCreateData } from '../types/commands.types.js';
+import type { CommandAddress, CommandCreateData, CommandResolution } from '../types/commands.types.js';
 
 const DEVICE_ID = 'cold-room-03';
 const COMMAND_ID = '0193c000-0000-7000-8000-000000000001';
@@ -24,6 +27,9 @@ describe('CommandsService', () => {
   let create: Mock;
   let resolvePending: Mock;
   let publish: Mock;
+  let assertExists: Mock;
+  let findRecent: Mock;
+  let emit: Mock;
   let service: CommandsService;
 
   beforeEach(async () => {
@@ -38,14 +44,23 @@ describe('CommandsService', () => {
       reason: null,
       resolvedAt: null,
     }));
-    resolvePending = vi.fn().mockResolvedValue(null);
+    resolvePending = vi.fn(async (command: CommandAddress, resolution: CommandResolution) => ({
+      ...command,
+      ...resolution,
+      intervalMs: null,
+      issuedAt: ISSUED_AT,
+    }));
     publish = vi.fn().mockResolvedValue(undefined);
+    assertExists = vi.fn().mockResolvedValue(undefined);
+    findRecent = vi.fn().mockResolvedValue([]);
+    emit = vi.fn();
     const moduleRef = await Test.createTestingModule({
       providers: [
         CommandsService,
-        { provide: CommandsRepository, useValue: { create, resolvePending } },
-        { provide: DevicesService, useValue: { findOne } },
+        { provide: CommandsRepository, useValue: { create, resolvePending, findRecent } },
+        { provide: DevicesService, useValue: { findOne, assertExists } },
         { provide: MqttPublisherService, useValue: { publish } },
+        { provide: EventEmitter2, useValue: { emit } },
       ],
     }).compile();
     service = moduleRef.get(CommandsService);
@@ -74,6 +89,7 @@ describe('CommandsService', () => {
       issuedAt: ISSUED_AT.toISOString(),
       resolvedAt: null,
     });
+    expect(emit).toHaveBeenCalledWith(DOMAIN_EVENTS.CommandChanged, response);
   });
 
   it('stores the command before sending it, so an answer always finds it', async () => {
@@ -114,11 +130,14 @@ describe('CommandsService', () => {
     await expect(service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot })).rejects.toMatchObject({
       code: COMMANDS_ERRORS.NOT_SENT.code,
     });
-    expect(resolvePending).toHaveBeenCalledWith(COMMAND_ID, {
-      status: COMMAND_STATUS.Failed,
-      reason: COMMAND_FAILURE_REASONS.NotSent,
-      resolvedAt: expect.any(Date),
-    });
+    expect(resolvePending).toHaveBeenCalledWith(
+      { id: COMMAND_ID, tenant: 'demo', deviceId: DEVICE_ID, name: COMMAND_NAMES.Reboot },
+      { status: COMMAND_STATUS.Failed, reason: COMMAND_FAILURE_REASONS.NotSent, resolvedAt: expect.any(Date) },
+    );
+    expect(emit).toHaveBeenLastCalledWith(
+      DOMAIN_EVENTS.CommandChanged,
+      expect.objectContaining({ id: COMMAND_ID, status: COMMAND_STATUS.Failed }),
+    );
   });
 
   it('leaves the command pending when the broker takes too long, because it may still arrive', async () => {
@@ -130,5 +149,32 @@ describe('CommandsService', () => {
 
     await expect(pending).resolves.toMatchObject({ status: COMMAND_STATUS.Pending });
     expect(resolvePending).not.toHaveBeenCalled();
+  });
+
+  it('lists the last commands of a device', async () => {
+    findRecent.mockResolvedValue([
+      {
+        id: COMMAND_ID,
+        deviceId: DEVICE_ID,
+        name: COMMAND_NAMES.Reboot,
+        intervalMs: null,
+        status: COMMAND_STATUS.Done,
+        reason: null,
+        issuedAt: ISSUED_AT,
+        resolvedAt: ISSUED_AT,
+      },
+    ]);
+
+    await expect(service.findRecent(DEVICE_ID)).resolves.toMatchObject([
+      { id: COMMAND_ID, status: COMMAND_STATUS.Done, resolvedAt: ISSUED_AT.toISOString() },
+    ]);
+    expect(findRecent).toHaveBeenCalledWith(DEVICE_ID, RECENT_COMMANDS_LIMIT);
+  });
+
+  it('does not list the commands of a device that does not exist', async () => {
+    assertExists.mockRejectedValue(new AppException(DEVICES_ERRORS.NOT_FOUND));
+
+    await expect(service.findRecent('nope')).rejects.toMatchObject({ code: DEVICES_ERRORS.NOT_FOUND.code });
+    expect(findRecent).not.toHaveBeenCalled();
   });
 });

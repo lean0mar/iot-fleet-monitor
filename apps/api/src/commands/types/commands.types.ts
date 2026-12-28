@@ -12,6 +12,13 @@ export type CommandCreateData = {
   issuedAt: Date;
 };
 
+export type CommandAddress = {
+  id: string;
+  tenant: string;
+  deviceId: string;
+  name: CommandName;
+};
+
 export type CommandResolution = {
   status: Exclude<CommandStatus, typeof COMMAND_STATUS.Pending>;
   reason: string | null;

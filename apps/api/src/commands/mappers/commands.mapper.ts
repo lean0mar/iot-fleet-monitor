@@ -10,8 +10,9 @@ import type {
   CommandName as DbCommandName,
   CommandStatus as DbCommandStatus,
   DeviceCommand,
+  Prisma,
 } from '@api/generated/prisma/client.js';
-import type { CommandRecord } from '../types/commands.types.js';
+import type { CommandRecord, CommandResolution } from '../types/commands.types.js';
 
 export class CommandsMapper {
   private static readonly NAME_FROM_DB: Readonly<Record<DbCommandName, CommandName>> = {
@@ -44,6 +45,14 @@ export class CommandsMapper {
 
   static toDbStatus(status: CommandStatus): DbCommandStatus {
     return CommandsMapper.STATUS_TO_DB[status];
+  }
+
+  static toResolutionData({
+    status,
+    reason,
+    resolvedAt,
+  }: CommandResolution): Prisma.DeviceCommandUpdateManyMutationInput {
+    return { status: CommandsMapper.toDbStatus(status), reason, resolvedAt };
   }
 
   static toRecord(command: DeviceCommand): CommandRecord {

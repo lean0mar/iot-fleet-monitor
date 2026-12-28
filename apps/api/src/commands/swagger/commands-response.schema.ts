@@ -14,3 +14,5 @@ export const COMMAND_RESPONSE_SCHEMA: SchemaObject = {
     resolvedAt: { type: 'string', format: 'date-time', nullable: true },
   },
 };
+
+export const COMMAND_LIST_RESPONSE_SCHEMA: SchemaObject = { type: 'array', items: COMMAND_RESPONSE_SCHEMA };
