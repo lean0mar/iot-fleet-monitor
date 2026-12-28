@@ -5,6 +5,7 @@ export const API_TAGS = {
   Fleet: 'Fleet',
   Health: 'Health',
   Live: 'Live',
+  Notifications: 'Notifications',
   Sessions: 'Sessions',
   Telemetry: 'Telemetry',
 } as const;
