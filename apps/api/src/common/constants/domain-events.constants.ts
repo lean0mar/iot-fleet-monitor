@@ -3,4 +3,5 @@ export const DOMAIN_EVENTS = {
   PresenceChanged: 'device.presence-changed',
   AlertOpened: 'alert.opened',
   AlertClosed: 'alert.closed',
+  CommandChanged: 'command.changed',
 } as const;

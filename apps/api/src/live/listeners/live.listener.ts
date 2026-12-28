@@ -3,7 +3,11 @@ import { OnEvent } from '@nestjs/event-emitter';
 import { LIVE_EVENTS, type LiveEvent } from '@fleet/contracts';
 import { DOMAIN_EVENTS } from '@api/common/constants/index.js';
 import type { IReadingStoredEvent } from '@api/common/interfaces/index.js';
-import type { AlertChangedEvent, PresenceChangedEvent } from '@api/common/types/domain-events.types.js';
+import type {
+  AlertChangedEvent,
+  CommandChangedEvent,
+  PresenceChangedEvent,
+} from '@api/common/types/domain-events.types.js';
 import { LIVE_MESSAGES } from '../constants/live.constants.js';
 import { LiveBusService } from '../services/live-bus.service.js';
 
@@ -33,6 +37,11 @@ export class LiveListener {
   @OnEvent(DOMAIN_EVENTS.AlertClosed)
   onAlertClosed(alert: AlertChangedEvent): void {
     this.publish({ type: LIVE_EVENTS.AlertClosed, data: alert });
+  }
+
+  @OnEvent(DOMAIN_EVENTS.CommandChanged)
+  onCommandChanged(command: CommandChangedEvent): void {
+    this.publish({ type: LIVE_EVENTS.CommandChanged, data: command });
   }
 
   private publish(event: LiveEvent): void {

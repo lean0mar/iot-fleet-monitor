@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { Test } from '@nestjs/testing';
 import type { INestApplication } from '@nestjs/common';
-import mqtt, { type MqttClient } from 'mqtt';
+import type { MqttClient } from 'mqtt';
 import request from 'supertest';
 import { DEMO_TENANT, DEVICE_TOPICS } from '@fleet/contracts';
 import { AppModule } from '@api/app.module.js';
@@ -10,45 +10,11 @@ import { COMMON_ERRORS } from '@api/common/constants/index.js';
 import { configureApp } from '@api/bootstrap/index.js';
 import { PrismaService } from '@api/prisma/prisma.service.js';
 import { MqttStatusService } from '@api/mqtt/services/mqtt-status.service.js';
+import { connectDevice, waitFor } from './utils/integration.js';
 
-const MQTT_URL = process.env.MQTT_URL ?? 'mqtt://localhost:1883';
-const DEVICE_PASSWORD = process.env.DEVICE_PASSWORD ?? '';
 const ALERT_DEVICE = 'cold-room-01';
 const DUPLICATE_DEVICE = 'cold-room-02';
 const PRESENCE_DEVICE = 'freezer-01';
-
-const waitFor = async <T>(probe: () => Promise<T | null | undefined | false>, timeoutMs = 15_000): Promise<T> => {
-  const deadline = Date.now() + timeoutMs;
-  while (Date.now() < deadline) {
-    const result = await probe();
-    if (result) return result;
-    await new Promise((resolve) => setTimeout(resolve, 200));
-  }
-  throw new Error(`Condition not met within ${timeoutMs} ms`);
-};
-
-const connectDevice = (deviceId: string, withWill = false): Promise<MqttClient> =>
-  new Promise((resolve, reject) => {
-    const client = mqtt.connect(MQTT_URL, {
-      clientId: `test-${deviceId}-${randomUUID().slice(0, 8)}`,
-      username: deviceId,
-      password: DEVICE_PASSWORD,
-      protocolVersion: 5,
-      reconnectPeriod: 0,
-      ...(withWill
-        ? {
-            will: {
-              topic: DEVICE_TOPICS.status(DEMO_TENANT, deviceId),
-              payload: Buffer.from('offline'),
-              qos: 1,
-              retain: true,
-            },
-          }
-        : {}),
-    });
-    client.once('connect', () => resolve(client));
-    client.once('error', reject);
-  });
 
 const reading = (value: number, ts = Date.now(), msgId: string = randomUUID()): string =>
   JSON.stringify({ msgId, ts, value, unit: '°C' });

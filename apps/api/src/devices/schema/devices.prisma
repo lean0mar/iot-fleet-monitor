@@ -17,9 +17,10 @@ model Device {
   createdAt           DateTime   @default(now()) @db.Timestamptz(3)
   updatedAt           DateTime   @updatedAt @db.Timestamptz(3)
 
-  latest DeviceMetricLatest[]
-  rules  AlertRule[]
-  alerts Alert[]
+  latest   DeviceMetricLatest[]
+  rules    AlertRule[]
+  alerts   Alert[]
+  commands DeviceCommand[]
 
   @@index([tenant])
 }

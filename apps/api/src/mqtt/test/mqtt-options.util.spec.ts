@@ -8,7 +8,13 @@ import {
   MQTT_STATUS,
 } from '../constants/mqtt.constants.js';
 import type { IMqttConfig } from '../interfaces/mqtt-config.interface.js';
-import { buildMqttClientId, buildMqttConsumerOptions, isMqttConnectionStatus } from '../utils/mqtt-options.util.js';
+import { RawPayloadSerializer } from '../serializers/raw-payload.serializer.js';
+import {
+  buildMqttClientId,
+  buildMqttConsumerOptions,
+  buildMqttPublisherOptions,
+  isMqttConnectionStatus,
+} from '../utils/mqtt-options.util.js';
 
 const CONFIG: IMqttConfig = {
   url: 'mqtt://broker:1883',
@@ -33,6 +39,14 @@ describe('mqtt options', () => {
       properties: { sessionExpiryInterval: MQTT_SESSION_EXPIRY_SECONDS },
       subscribeOptions: { qos: MQTT_QOS.AtLeastOnce },
       reconnectPeriod: MQTT_RECONNECT_PERIOD_MS,
+    });
+  });
+
+  it('connects the publisher with its own client id and a serializer that sends only the payload', () => {
+    expect(buildMqttPublisherOptions(CONFIG)).toMatchObject({
+      clientId: `fleet-api-publisher-${hostname()}`,
+      protocolVersion: MQTT_PROTOCOL_VERSION,
+      serializer: expect.any(RawPayloadSerializer),
     });
   });
 

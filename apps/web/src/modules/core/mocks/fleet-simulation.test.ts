@@ -58,6 +58,39 @@ describe('FleetSimulation', () => {
     expect(humidity.series['freezer-01']).toBeUndefined();
   });
 
+  it('answers a command and reports with the new interval from then on', () => {
+    const simulation = new FleetSimulation();
+    const statuses: string[] = [];
+    simulation.subscribe((event) => {
+      if (event.type === 'command-changed') statuses.push(event.data.status);
+    });
+
+    expect(simulation.sendCommand('freezer-01', 'set-interval', 10_000)).toMatchObject({ status: 'pending' });
+    vi.advanceTimersByTime(1_000);
+    expect(statuses).toEqual(['pending', 'done']);
+    expect(simulation.getCommands('freezer-01')).toMatchObject([{ status: 'done', intervalMs: 10_000 }]);
+    expect(simulation.getDevice('freezer-01')?.telemetryIntervalMs).toBe(10_000);
+
+    let readings = 0;
+    simulation.subscribe((event) => {
+      if (event.type === 'reading' && event.data.deviceId === 'freezer-01') readings += 1;
+    });
+    vi.advanceTimersByTime(40_000);
+    expect(readings).toBe(4);
+  });
+
+  it('takes a device offline while it reboots, and rejects commands until it is back', () => {
+    const simulation = new FleetSimulation();
+
+    simulation.sendCommand('freezer-01', 'reboot', null);
+    vi.advanceTimersByTime(2_000);
+    expect(simulation.getDevice('freezer-01')?.online).toBe(false);
+    expect(simulation.sendCommand('freezer-01', 'reboot', null)).toBeNull();
+
+    vi.advanceTimersByTime(6_000);
+    expect(simulation.getDevice('freezer-01')?.online).toBe(true);
+  });
+
   it('hands out copies of its alerts so a caller cannot change the simulation', () => {
     const simulation = new FleetSimulation();
     const opened: IAlertResponse[] = [];

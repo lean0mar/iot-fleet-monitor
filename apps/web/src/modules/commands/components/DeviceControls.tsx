@@ -1,0 +1,50 @@
+import { COMMAND_NAMES, type IDeviceResponse } from '@fleet/contracts';
+import { SectionTitle } from '@/modules/core/components';
+import { getCommandErrorMessage } from '../constants';
+import { useSendDeviceCommand } from '../hooks';
+import type { CommandRequest } from '../interfaces';
+import { CommandHistory } from './CommandHistory';
+import { IntervalForm } from './IntervalForm';
+import { RebootControl } from './RebootControl';
+
+interface IDeviceControlsProps {
+  device: IDeviceResponse;
+}
+
+export const DeviceControls = ({ device }: IDeviceControlsProps) => {
+  const { sendDeviceCommand, isSendingDeviceCommand, sendDeviceCommandError } = useSendDeviceCommand();
+  const isDisabled = !device.online;
+
+  const send = (command: CommandRequest): void => {
+    if (!isSendingDeviceCommand) sendDeviceCommand({ deviceId: device.id, command });
+  };
+
+  return (
+    <>
+      <section aria-label="Controls" aria-busy={isSendingDeviceCommand} className="flex flex-col gap-3">
+        <SectionTitle as="h3">Controls</SectionTitle>
+        {isDisabled && (
+          <p className="text-sm text-ink-300">The device is offline. You can control it once it is back.</p>
+        )}
+        <div className="flex flex-wrap justify-between gap-3">
+          <IntervalForm
+            intervalMs={device.telemetryIntervalMs}
+            isDisabled={isDisabled}
+            onSubmit={(intervalMs) => send({ name: COMMAND_NAMES.SetInterval, intervalMs })}
+          />
+          <RebootControl
+            deviceName={device.name}
+            isDisabled={isDisabled}
+            onReboot={() => send({ name: COMMAND_NAMES.Reboot })}
+          />
+        </div>
+        {sendDeviceCommandError && (
+          <p role="alert" className="text-sm text-alert">
+            {getCommandErrorMessage(sendDeviceCommandError)}
+          </p>
+        )}
+      </section>
+      <CommandHistory deviceId={device.id} />
+    </>
+  );
+};

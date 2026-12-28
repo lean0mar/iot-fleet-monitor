@@ -25,6 +25,10 @@ export class DevicesService {
     if (!(await this.devicesRepository.findIdentity(id))) throw new AppException(DEVICES_ERRORS.NOT_FOUND);
   }
 
+  setTelemetryInterval(id: string, intervalMs: number): Promise<void> {
+    return this.devicesRepository.setTelemetryInterval(id, intervalMs);
+  }
+
   countByPresence(): Promise<PresenceCount> {
     return this.devicesRepository.countByPresence(DEMO_TENANT);
   }

@@ -1,9 +1,12 @@
 import {
   ALERT_KINDS,
   ALERT_STATUS,
+  COMMAND_NAMES,
+  COMMAND_STATUS,
   DEMO_TENANT,
   DEVICE_KINDS,
   type IAlertResponse,
+  type ICommandResponse,
   type IDeviceResponse,
   type IFleetReadingsResponse,
   type IFleetSummaryResponse,
@@ -64,6 +67,17 @@ export const openAlert: IAlertResponse = {
   lastValue: 9.4,
   openedAt: NOW,
   closedAt: null,
+};
+
+export const pendingCommand: ICommandResponse = {
+  id: 'command-1',
+  deviceId: coldRoom.id,
+  name: COMMAND_NAMES.SetInterval,
+  intervalMs: 5_000,
+  status: COMMAND_STATUS.Pending,
+  reason: null,
+  issuedAt: NOW,
+  resolvedAt: null,
 };
 
 export const summary: IFleetSummaryResponse = {

@@ -1,6 +1,6 @@
 {
   "name": "@fleet/api",
-  "version": "0.10.2",
+  "version": "0.11.0",
   "private": true,
   "description": "NestJS backend: MQTT ingestion, presence, threshold alerts, REST and live stream.",
   "license": "MIT",
@@ -24,6 +24,7 @@
     "@nestjs/event-emitter": "^12.0.3",
     "@nestjs/microservices": "^12.6.3",
     "@nestjs/platform-express": "^12.6.3",
+    "@nestjs/schedule": "^12.0.5",
     "@nestjs/swagger": "^12.1.3",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",

@@ -7,11 +7,14 @@ import { coldRoom, dock, fleetReadings, openAlert, paginated, series, summary } 
 
 export const apiUrl = (path: string): string => `${API_BASE_URL}${path}`;
 
+export const DEVICE_COMMANDS_URL_PATTERN = `${apiUrl($Endpoints.devices)}/:id/commands`;
+
 export const DEVICE_READINGS_URL_PATTERN = `${apiUrl($Endpoints.devices)}/:id/readings`;
 
 const handlers = [
   http.get(apiUrl($Endpoints.devices), () => HttpResponse.json([coldRoom, dock])),
   http.get(DEVICE_READINGS_URL_PATTERN, ({ params }) => HttpResponse.json(series(String(params.id)))),
+  http.get(DEVICE_COMMANDS_URL_PATTERN, () => HttpResponse.json([])),
   http.get(apiUrl($Endpoints.readings), () => HttpResponse.json(fleetReadings())),
   http.get(apiUrl($Endpoints.fleetSummary), () => HttpResponse.json(summary)),
   http.get(apiUrl($Endpoints.alerts), ({ request }) => {

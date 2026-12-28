@@ -1,0 +1,29 @@
+enum CommandName {
+  SET_INTERVAL
+  REBOOT
+}
+
+enum CommandStatus {
+  PENDING
+  DONE
+  FAILED
+  EXPIRED
+}
+
+model DeviceCommand {
+  id         String        @id @default(uuid(7)) @db.Uuid
+  deviceId   String
+  name       CommandName
+  intervalMs Int?
+  status     CommandStatus @default(PENDING)
+  reason     String?
+  issuedAt   DateTime      @db.Timestamptz(3)
+  resolvedAt DateTime?     @db.Timestamptz(3)
+  createdAt  DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime      @updatedAt @db.Timestamptz(3)
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId, issuedAt(sort: Desc)])
+  @@index([status, issuedAt])
+}

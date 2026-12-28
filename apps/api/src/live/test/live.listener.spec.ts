@@ -1,6 +1,14 @@
 import { Logger } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import { ALERT_KINDS, ALERT_STATUS, LIVE_EVENTS, type IAlertResponse } from '@fleet/contracts';
+import {
+  ALERT_KINDS,
+  ALERT_STATUS,
+  COMMAND_NAMES,
+  COMMAND_STATUS,
+  type IAlertResponse,
+  type ICommandResponse,
+  LIVE_EVENTS,
+} from '@fleet/contracts';
 import { vi, type Mock } from 'vitest';
 import { LiveListener } from '../listeners/live.listener.js';
 import { LiveBusService } from '../services/live-bus.service.js';
@@ -19,6 +27,17 @@ const ALERT: IAlertResponse = {
   lastValue: 9.4,
   openedAt: RECORDED_AT,
   closedAt: null,
+};
+
+const COMMAND: ICommandResponse = {
+  id: 'command-1',
+  deviceId: 'cold-room-01',
+  name: COMMAND_NAMES.Reboot,
+  intervalMs: null,
+  status: COMMAND_STATUS.Pending,
+  reason: null,
+  issuedAt: RECORDED_AT,
+  resolvedAt: null,
 };
 
 const flush = (): Promise<void> => new Promise((resolve) => setImmediate(resolve));
@@ -66,17 +85,19 @@ describe('LiveListener', () => {
     expect(publish).not.toHaveBeenCalled();
   });
 
-  it('publishes presence and alert changes with their live event type', () => {
+  it('publishes presence, alert and command changes with their live event type', () => {
     const presence = { deviceId: 'freezer-01', online: true, changedAt: RECORDED_AT };
 
     listener.onPresence(presence);
     listener.onAlertOpened(ALERT);
     listener.onAlertClosed({ ...ALERT, status: ALERT_STATUS.Closed, closedAt: RECORDED_AT });
+    listener.onCommandChanged(COMMAND);
 
     expect(publish.mock.calls.map(([event]) => event.type)).toEqual([
       LIVE_EVENTS.Presence,
       LIVE_EVENTS.AlertOpened,
       LIVE_EVENTS.AlertClosed,
+      LIVE_EVENTS.CommandChanged,
     ]);
   });
 

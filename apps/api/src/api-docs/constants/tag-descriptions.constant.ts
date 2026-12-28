@@ -3,6 +3,7 @@ import { API_TAGS } from './api-tags.constants.js';
 
 export const TAG_DESCRIPTIONS: Readonly<Record<ApiTag, string>> = {
   [API_TAGS.Alerts]: 'Threshold alerts: the open ones and the closed history, paginated',
+  [API_TAGS.Commands]: 'Orders sent to a device over MQTT and their result',
   [API_TAGS.Devices]: 'The fleet with presence, latest values, threshold rules and open alerts',
   [API_TAGS.Fleet]: 'Fleet-wide counters for the dashboard header',
   [API_TAGS.Health]: 'Database, Redis and MQTT connectivity for probes',
