@@ -48,6 +48,7 @@ describe('CommandsService', () => {
       ...command,
       ...resolution,
       intervalMs: null,
+      sentBy: 'demo',
       issuedAt: ISSUED_AT,
     }));
     publish = vi.fn().mockResolvedValue(undefined);
@@ -72,7 +73,12 @@ describe('CommandsService', () => {
   });
 
   it('stores the command and sends it to the device, pending until it answers', async () => {
-    const response = await service.send(DEVICE_ID, { name: COMMAND_NAMES.SetInterval, intervalMs: 5_000 }, ISSUED_AT);
+    const response = await service.send(
+      DEVICE_ID,
+      { name: COMMAND_NAMES.SetInterval, intervalMs: 5_000 },
+      'demo',
+      ISSUED_AT,
+    );
 
     expect(publish).toHaveBeenCalledWith(
       'v1/demo/devices/cold-room-03/commands/set-interval',
@@ -86,6 +92,7 @@ describe('CommandsService', () => {
       intervalMs: 5_000,
       status: COMMAND_STATUS.Pending,
       reason: null,
+      sentBy: 'demo',
       issuedAt: ISSUED_AT.toISOString(),
       resolvedAt: null,
     });
@@ -93,13 +100,13 @@ describe('CommandsService', () => {
   });
 
   it('stores the command before sending it, so an answer always finds it', async () => {
-    await service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot }, ISSUED_AT);
+    await service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot }, 'demo', ISSUED_AT);
 
     expect(create.mock.invocationCallOrder[0]).toBeLessThan(publish.mock.invocationCallOrder[0] ?? 0);
   });
 
   it('ignores an interval that does not belong to the command', async () => {
-    await service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot, intervalMs: 5_000 }, ISSUED_AT);
+    await service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot, intervalMs: 5_000 }, 'demo', ISSUED_AT);
 
     expect(create).toHaveBeenCalledWith(expect.objectContaining({ intervalMs: null }));
     expect(publish).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ params: {} }), 30);
@@ -108,7 +115,7 @@ describe('CommandsService', () => {
   it('rejects a command to an offline device without storing or sending it', async () => {
     findOne.mockResolvedValue({ id: DEVICE_ID, tenant: 'demo', online: false });
 
-    await expect(service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot })).rejects.toMatchObject({
+    await expect(service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot }, 'demo')).rejects.toMatchObject({
       code: COMMANDS_ERRORS.DEVICE_OFFLINE.code,
     });
     expect(create).not.toHaveBeenCalled();
@@ -118,7 +125,7 @@ describe('CommandsService', () => {
   it('rejects a command to a device that does not exist', async () => {
     findOne.mockRejectedValue(new AppException(DEVICES_ERRORS.NOT_FOUND));
 
-    await expect(service.send('nope', { name: COMMAND_NAMES.Reboot })).rejects.toMatchObject({
+    await expect(service.send('nope', { name: COMMAND_NAMES.Reboot }, 'demo')).rejects.toMatchObject({
       code: DEVICES_ERRORS.NOT_FOUND.code,
     });
     expect(create).not.toHaveBeenCalled();
@@ -127,7 +134,7 @@ describe('CommandsService', () => {
   it('marks the command as failed when the broker is unreachable', async () => {
     publish.mockRejectedValue(new Error('connection lost'));
 
-    await expect(service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot })).rejects.toMatchObject({
+    await expect(service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot }, 'demo')).rejects.toMatchObject({
       code: COMMANDS_ERRORS.NOT_SENT.code,
     });
     expect(resolvePending).toHaveBeenCalledWith(
@@ -144,7 +151,7 @@ describe('CommandsService', () => {
     vi.useFakeTimers();
     publish.mockReturnValue(new Promise(() => undefined));
 
-    const pending = service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot });
+    const pending = service.send(DEVICE_ID, { name: COMMAND_NAMES.Reboot }, 'demo');
     await vi.advanceTimersByTimeAsync(COMMAND_PUBLISH_TIMEOUT_MS);
 
     await expect(pending).resolves.toMatchObject({ status: COMMAND_STATUS.Pending });

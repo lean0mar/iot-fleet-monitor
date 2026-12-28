@@ -4,6 +4,24 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-28
+
+### Added
+
+- ✅ **API - Sessions**
+  - Sign in, sign out and read the current session, with a demo user set through `DEMO_USERNAME` and `DEMO_PASSWORD`
+  - A client waits a minute after five failed attempts
+  - `SESSION_COOKIE_SECURE` for a stack behind HTTPS
+- ✅ **Dashboard - Sessions**
+  - Sign in from the controls of a device, and a button to sign out
+  - The latest commands show who sent each one
+  - The demo without Docker follows the same rules
+
+### Changed
+
+- 🔐 **API - Commands**
+  - Sending a command needs a session; watching the fleet stays open
+
 ## [0.11.0] - 2026-12-28
 
 ### Added
@@ -177,7 +195,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.11.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.1...v0.10.2
 [0.10.1]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.0...v0.10.1

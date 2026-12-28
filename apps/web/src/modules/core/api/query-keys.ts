@@ -18,6 +18,7 @@ export const $QueryKeys = {
   alertsByStatus,
   alerts: (status: AlertStatus, page: number, limit: number, deviceId?: string) =>
     [...alertsByStatus(status), deviceId ?? 'all', page, limit] as const,
+  session: ['session'] as const,
   commandsAll: ['commands'] as const,
   deviceCommands: (deviceId: string) => ['commands', deviceId] as const,
   fleetSummary: ['fleet', 'summary'] as const,

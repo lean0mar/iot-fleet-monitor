@@ -86,8 +86,14 @@ export interface ICommandResponse {
   intervalMs: number | null;
   status: CommandStatus;
   reason: string | null;
+  sentBy: string | null;
   issuedAt: string;
   resolvedAt: string | null;
+}
+
+export interface ISessionResponse {
+  username: string | null;
+  expiresAt: string | null;
 }
 
 export interface IFleetSummaryResponse {

@@ -17,12 +17,13 @@ interface ICommandEntryProps {
 
 const CommandEntry = ({ command }: ICommandEntryProps) => {
   const { label, textClass } = getCommandStatusDisplay(command.status);
+  const details = [command.sentBy && `by ${command.sentBy}`, command.reason].filter(Boolean).join(' · ');
 
   return (
     <li className={COMMAND_ROW_CLASSES}>
       <span className="flex min-w-0 flex-col">
         <span className="text-ink-100">{describeCommand(command)}</span>
-        {command.reason && <span className="text-xs text-ink-500">{command.reason}</span>}
+        {details && <span className="text-xs text-ink-500">{details}</span>}
       </span>
       <span className="flex shrink-0 items-center gap-2 text-xs">
         <span className={clsx('font-medium', textClass)}>{label}</span>

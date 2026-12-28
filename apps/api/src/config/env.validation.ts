@@ -15,6 +15,9 @@ const EnvSchema = z.object({
   MQTT_USERNAME: z.string().min(1),
   MQTT_PASSWORD: z.string().min(1),
   MQTT_CLIENT_ID_PREFIX: z.string().min(1),
+  DEMO_USERNAME: z.string().min(1),
+  DEMO_PASSWORD: z.string().min(1),
+  SESSION_COOKIE_SECURE: z.stringbool(),
 });
 
 export type Env = z.infer<typeof EnvSchema>;

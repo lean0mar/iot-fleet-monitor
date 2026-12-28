@@ -9,6 +9,7 @@ export type CommandCreateData = {
   deviceId: string;
   name: CommandName;
   intervalMs: number | null;
+  sentBy: string;
   issuedAt: Date;
 };
 
@@ -32,6 +33,7 @@ export type CommandRecord = {
   intervalMs: number | null;
   status: CommandStatus;
   reason: string | null;
+  sentBy: string | null;
   issuedAt: Date;
   resolvedAt: Date | null;
 };

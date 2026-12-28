@@ -134,7 +134,7 @@ export class FleetSimulation {
       .map((command) => ({ ...command }));
   }
 
-  sendCommand(deviceId: string, name: CommandName, intervalMs: number | null): ICommandResponse | null {
+  sendCommand(deviceId: string, name: CommandName, intervalMs: number | null, sentBy: string): ICommandResponse | null {
     const state = this.devices.find((candidate) => candidate.device.id === deviceId);
     if (!state?.isOnline) return null;
     const command: ICommandResponse = {
@@ -144,6 +144,7 @@ export class FleetSimulation {
       intervalMs,
       status: COMMAND_STATUS.Pending,
       reason: null,
+      sentBy,
       issuedAt: new Date().toISOString(),
       resolvedAt: null,
     };

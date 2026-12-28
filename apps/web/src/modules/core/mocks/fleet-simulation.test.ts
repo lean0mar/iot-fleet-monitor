@@ -65,7 +65,7 @@ describe('FleetSimulation', () => {
       if (event.type === 'command-changed') statuses.push(event.data.status);
     });
 
-    expect(simulation.sendCommand('freezer-01', 'set-interval', 10_000)).toMatchObject({ status: 'pending' });
+    expect(simulation.sendCommand('freezer-01', 'set-interval', 10_000, 'demo')).toMatchObject({ status: 'pending' });
     vi.advanceTimersByTime(1_000);
     expect(statuses).toEqual(['pending', 'done']);
     expect(simulation.getCommands('freezer-01')).toMatchObject([{ status: 'done', intervalMs: 10_000 }]);
@@ -82,10 +82,10 @@ describe('FleetSimulation', () => {
   it('takes a device offline while it reboots, and rejects commands until it is back', () => {
     const simulation = new FleetSimulation();
 
-    simulation.sendCommand('freezer-01', 'reboot', null);
+    simulation.sendCommand('freezer-01', 'reboot', null, 'demo');
     vi.advanceTimersByTime(2_000);
     expect(simulation.getDevice('freezer-01')?.online).toBe(false);
-    expect(simulation.sendCommand('freezer-01', 'reboot', null)).toBeNull();
+    expect(simulation.sendCommand('freezer-01', 'reboot', null, 'demo')).toBeNull();
 
     vi.advanceTimersByTime(6_000);
     expect(simulation.getDevice('freezer-01')?.online).toBe(true);

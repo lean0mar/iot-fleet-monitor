@@ -2,7 +2,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import {
   ALERT_CYCLE_TIMEOUT_MS,
+  $ApiPaths,
   $DeviceCardState,
+  DEMO_CREDENTIALS,
   FLEET_DEVICE_COUNT,
   LIVE_FEED_SIZE,
   MEDIA_TEST_TIMEOUT_MS,
@@ -16,6 +18,7 @@ const MEDIA_DIR = './.artifacts/media';
 test('record demo media', async ({ page }) => {
   test.setTimeout(MEDIA_TEST_TIMEOUT_MS);
   mkdirSync(MEDIA_DIR, { recursive: true });
+  await page.request.post($ApiPaths.session, { data: DEMO_CREDENTIALS });
   const startedAt = Date.now();
   await page.goto('/');
   await expect(deviceCards(page)).toHaveCount(FLEET_DEVICE_COUNT);

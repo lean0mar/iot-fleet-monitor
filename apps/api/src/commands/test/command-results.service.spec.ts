@@ -23,6 +23,7 @@ const PENDING: CommandRecord = {
   intervalMs: 5_000,
   status: COMMAND_STATUS.Pending,
   reason: null,
+  sentBy: 'demo',
   issuedAt: new Date('2026-12-28T10:00:00.000Z'),
   resolvedAt: null,
 };
