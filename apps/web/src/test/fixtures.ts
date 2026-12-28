@@ -1,15 +1,19 @@
 import {
   ALERT_KINDS,
   ALERT_STATUS,
+  COMMAND_NAMES,
+  COMMAND_STATUS,
   DEMO_TENANT,
   DEVICE_KINDS,
   type IAlertResponse,
+  type ICommandResponse,
   type IDeviceResponse,
   type IFleetReadingsResponse,
   type IFleetSummaryResponse,
   type IPaginatedResponse,
   type IReadingPoint,
   type IReadingSeriesResponse,
+  type ISessionResponse,
   METRICS,
   READING_WINDOWS,
 } from '@fleet/contracts';
@@ -64,6 +68,20 @@ export const openAlert: IAlertResponse = {
   lastValue: 9.4,
   openedAt: NOW,
   closedAt: null,
+};
+
+export const demoSession: ISessionResponse = { username: 'demo', expiresAt: NOW };
+
+export const pendingCommand: ICommandResponse = {
+  id: 'command-1',
+  deviceId: coldRoom.id,
+  name: COMMAND_NAMES.SetInterval,
+  intervalMs: 5_000,
+  status: COMMAND_STATUS.Pending,
+  reason: null,
+  sentBy: 'demo',
+  issuedAt: NOW,
+  resolvedAt: null,
 };
 
 export const summary: IFleetSummaryResponse = {

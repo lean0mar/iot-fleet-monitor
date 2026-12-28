@@ -1,11 +1,15 @@
 import {
   ALERT_STATUS,
   type AlertStatus,
+  COMMAND_NAMES,
+  COMMAND_STATUS,
+  type CommandName,
   cyclePhase,
   DEMO_FLEET,
   DEMO_TENANT,
   evaluateThreshold,
   type IAlertResponse,
+  type ICommandResponse,
   type IDeviceResponse,
   type IFleetReadingsResponse,
   type IFleetSummaryResponse,
@@ -26,7 +30,11 @@ import {
 import { MS_PER_MINUTE, MS_PER_SECOND } from '../constants';
 import type { IRawReading, ISimulatedDevice, SimulationListener } from '../interfaces';
 
-const TICK_MS = 2_000;
+const TICK_MS = 1_000;
+const DEFAULT_INTERVAL_MS = 2_000;
+const COMMAND_ANSWER_MS = 600;
+const REBOOT_DOWNTIME_MS = 5_000;
+const RECENT_COMMANDS_LIMIT = 10;
 const CYCLE_SECONDS = 180;
 const STORY_HEAD_START_MS = 30_000;
 const SEED_STEP = 1.7;
@@ -46,6 +54,7 @@ export class FleetSimulation {
   private readonly readings = new Map<string, IRawReading[]>();
   private readonly alerts: IAlertResponse[] = [];
   private readonly listeners = new Set<SimulationListener>();
+  private readonly commands: ICommandResponse[] = [];
   private alertSequence = 0;
 
   constructor() {
@@ -57,6 +66,9 @@ export class FleetSimulation {
       statusChangedAt: now,
       lastSeenAt: null,
       latest: {},
+      intervalMs: DEFAULT_INTERVAL_MS,
+      nextReportAt: 0,
+      rebootingUntil: 0,
     }));
     this.tick();
     setInterval(() => this.tick(), TICK_MS);
@@ -114,6 +126,34 @@ export class FleetSimulation {
     };
   }
 
+  getCommands(deviceId: string): ICommandResponse[] {
+    return this.commands
+      .filter((command) => command.deviceId === deviceId)
+      .slice(-RECENT_COMMANDS_LIMIT)
+      .reverse()
+      .map((command) => ({ ...command }));
+  }
+
+  sendCommand(deviceId: string, name: CommandName, intervalMs: number | null, sentBy: string): ICommandResponse | null {
+    const state = this.devices.find((candidate) => candidate.device.id === deviceId);
+    if (!state?.isOnline) return null;
+    const command: ICommandResponse = {
+      id: `mock-command-${this.commands.length + 1}`,
+      deviceId,
+      name,
+      intervalMs,
+      status: COMMAND_STATUS.Pending,
+      reason: null,
+      sentBy,
+      issuedAt: new Date().toISOString(),
+      resolvedAt: null,
+    };
+    this.commands.push(command);
+    this.emit({ type: LIVE_EVENTS.CommandChanged, data: { ...command } });
+    setTimeout(() => this.answer(state, command), COMMAND_ANSWER_MS);
+    return { ...command };
+  }
+
   getSummary(): IFleetSummaryResponse {
     const since = Date.now() - MS_PER_MINUTE;
     let readingsLastMinute = 0;
@@ -127,6 +167,17 @@ export class FleetSimulation {
       resolvedAlerts: this.alerts.filter((alert) => alert.status === ALERT_STATUS.Closed).length,
       readingsLastMinute,
     };
+  }
+
+  private answer(state: ISimulatedDevice, command: ICommandResponse): void {
+    const now = Date.now();
+    if (command.intervalMs !== null) {
+      state.intervalMs = command.intervalMs;
+      state.nextReportAt = now;
+    }
+    if (command.name === COMMAND_NAMES.Reboot) state.rebootingUntil = now + REBOOT_DOWNTIME_MS;
+    Object.assign(command, { status: COMMAND_STATUS.Done, resolvedAt: new Date(now).toISOString() });
+    this.emit({ type: LIVE_EVENTS.CommandChanged, data: { ...command } });
   }
 
   private buildPoints(
@@ -164,9 +215,10 @@ export class FleetSimulation {
     const phase = cyclePhase(now - this.startedAt, CYCLE_SECONDS);
 
     for (const state of this.devices) {
-      const isExpectedOnline = !isPoweredOff(state.device.id, phase);
+      const isExpectedOnline = !isPoweredOff(state.device.id, phase) && now >= state.rebootingUntil;
       if (isExpectedOnline !== state.isOnline) this.setPresence(state, isExpectedOnline, now);
-      if (!state.isOnline) continue;
+      if (!state.isOnline || now < state.nextReportAt - TICK_MS / 2) continue;
+      state.nextReportAt = now + state.intervalMs;
 
       for (const metric of metricsFor(state.device.kind)) {
         this.record(state, metric, this.sample(state, metric, now), now);
@@ -258,7 +310,7 @@ export class FleetSimulation {
       online: state.isOnline,
       statusChangedAt: state.statusChangedAt,
       lastSeenAt: state.lastSeenAt,
-      telemetryIntervalMs: TICK_MS,
+      telemetryIntervalMs: state.intervalMs,
       latest: structuredClone(state.latest),
       rules: state.device.rules.map((rule) => ({ ...rule })),
       openAlerts: this.alerts.filter(

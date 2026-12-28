@@ -4,11 +4,12 @@ import { InlineState } from '@/modules/core/components';
 import { useSelectedDevice } from '@/modules/core/hooks';
 import { DEVICE_DRAWER_TITLE_ID, FLEET_LOAD_ERROR_DESCRIPTION, FLEET_LOAD_ERROR_TITLE } from '../constants';
 import { useDevices } from '../hooks';
-import type { DeviceSection } from '../interfaces';
+import type { DeviceControlsSection, DeviceSection } from '../interfaces';
 import { DeviceDetails } from './DeviceDetails';
 import { DeviceDrawerHeader } from './DeviceDrawerHeader';
 
 interface IDeviceDrawerProps {
+  controlsSection?: DeviceControlsSection;
   historySection?: DeviceSection;
 }
 
@@ -17,6 +18,7 @@ interface IDrawerContentProps {
   device: IDeviceResponse | null;
   isLoadFailed: boolean;
   isRetrying: boolean;
+  controlsSection?: DeviceControlsSection;
   historySection?: DeviceSection;
   onClose: () => void;
   onRetry: () => void;
@@ -41,6 +43,7 @@ const DrawerContent = ({
   device,
   isLoadFailed,
   isRetrying,
+  controlsSection: ControlsSection,
   historySection: HistorySection,
   onClose,
   onRetry,
@@ -73,13 +76,14 @@ const DrawerContent = ({
       <DeviceDetails
         key={device.id}
         device={device}
+        controls={ControlsSection && <ControlsSection device={device} />}
         history={HistorySection && <HistorySection deviceId={device.id} />}
       />
     </DrawerFrame>
   );
 };
 
-export const DeviceDrawer = ({ historySection }: IDeviceDrawerProps) => {
+export const DeviceDrawer = ({ controlsSection, historySection }: IDeviceDrawerProps) => {
   const { deviceId, closeDevice } = useSelectedDevice();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const { devices, isGettingDevices, isRetryingDevices, isDevicesError, refetchDevices } = useDevices();
@@ -106,6 +110,7 @@ export const DeviceDrawer = ({ historySection }: IDeviceDrawerProps) => {
           device={device}
           isLoadFailed={isDevicesError || isRetryingDevices}
           isRetrying={isRetryingDevices}
+          controlsSection={controlsSection}
           historySection={historySection}
           onClose={closeDevice}
           onRetry={() => void refetchDevices()}

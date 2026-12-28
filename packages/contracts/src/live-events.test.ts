@@ -10,6 +10,24 @@ describe('parseLiveEvent', () => {
     expect(parseLiveEvent(event)).toEqual(event);
   });
 
+  it('accepts a command result', () => {
+    const event = {
+      type: 'command-changed',
+      data: {
+        id: 'c-1',
+        deviceId: 'd-1',
+        name: 'set-interval',
+        intervalMs: 5_000,
+        status: 'done',
+        reason: null,
+        sentBy: 'demo',
+        issuedAt: '2026-12-28T12:00:00.000Z',
+        resolvedAt: '2026-12-28T12:00:01.000Z',
+      },
+    };
+    expect(parseLiveEvent(event)).toEqual(event);
+  });
+
   it('rejects unknown event types and broken payloads', () => {
     expect(parseLiveEvent({ type: 'command-updated', data: {} })).toBeNull();
     expect(

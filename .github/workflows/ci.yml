@@ -45,6 +45,9 @@ jobs:
       MQTT_PASSWORD: backend-demo-password
       MQTT_CLIENT_ID_PREFIX: fleet-api-ci
       DEVICE_PASSWORD: device-demo-password
+      DEMO_USERNAME: demo
+      DEMO_PASSWORD: demo-password
+      SESSION_COOKIE_SECURE: false
       LOG_LEVEL: warn
     steps:
       - uses: actions/checkout@v7

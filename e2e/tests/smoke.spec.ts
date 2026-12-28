@@ -3,6 +3,7 @@ import { expect, test } from '@playwright/test';
 import {
   ALERT_CYCLE_TIMEOUT_MS,
   $ApiPaths,
+  DEMO_CREDENTIALS,
   $DeviceCardState,
   FLEET_DEVICE_COUNT,
   OFFLINE_TIMEOUT_MS,
@@ -45,6 +46,25 @@ test.describe('fleet dashboard', () => {
     await dialog.getByRole('button', { name: 'Close details' }).click();
     await expect(dialog).toBeHidden();
     await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('signs in, changes the interval of a device and reboots it from its details', async ({ page }) => {
+    await page.goto('/?device=freezer-02');
+
+    const dialog = page.getByRole('dialog', { name: 'Freezer 2' });
+    const latestCommand = dialog.getByRole('region', { name: 'Latest commands' }).getByRole('listitem').first();
+    await dialog.getByLabel('User').fill(DEMO_CREDENTIALS.username);
+    await dialog.getByLabel('Password').fill(DEMO_CREDENTIALS.password);
+    await dialog.getByRole('button', { name: 'Sign in' }).click();
+    await dialog.getByRole('spinbutton', { name: 'Report every (seconds)' }).fill('5');
+    await dialog.getByRole('button', { name: 'Apply' }).click();
+    await expect(latestCommand).toContainText(/Report every 5 s.*by demo.*Done/);
+
+    await dialog.getByRole('button', { name: 'Reboot' }).click();
+    await dialog.getByRole('button', { name: 'Reboot now' }).click();
+    await expect(latestCommand).toContainText(/Reboot.*Done/);
+    await expect(dialog.getByText('Offline', { exact: true })).toBeVisible();
+    await expect(dialog.getByText('Online', { exact: true })).toBeVisible();
   });
 
   test('has no WCAG A or AA violations on the dashboard', async ({ page }) => {

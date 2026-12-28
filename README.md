@@ -3,7 +3,7 @@
 [![CI](https://github.com/lean0mar/iot-fleet-monitor/actions/workflows/ci.yml/badge.svg)](https://github.com/lean0mar/iot-fleet-monitor/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-blue)
 
-A real-time monitor for a fleet of cold rooms and sensors. Simulated devices publish telemetry over **MQTT**, a **NestJS** backend ingests it idempotently into **TimescaleDB**, tracks who is online through MQTT's **Last Will**, raises **threshold alerts with hysteresis**, and a **React** dashboard shows it all live. The whole system starts with one command.
+A real-time monitor for a fleet of cold rooms and sensors. Simulated devices publish telemetry over **MQTT**, a **NestJS** backend ingests it idempotently into **TimescaleDB**, tracks who is online through MQTT's **Last Will**, raises **threshold alerts with hysteresis**, sends **commands** back to the devices and tracks their answers, and a **React** dashboard shows it all live. The whole system starts with one command.
 
 ![The dashboard while a cold room goes above 8 °C and the loading dock loses power](docs/media/demo.gif)
 
@@ -13,7 +13,7 @@ cd iot-fleet-monitor
 docker compose up
 ```
 
-Open **http://localhost:8080**. Within a minute, _Cold room 3_ climbs above 8 °C, turns red and opens an alert; a few seconds later the _Loading dock_ loses power and goes offline. Both recover on their own, and the story repeats every three minutes. No accounts, keys or paid services involved.
+Open **http://localhost:8080**. Within a minute, _Cold room 3_ climbs above 8 °C, turns red and opens an alert; a few seconds later the _Loading dock_ loses power and goes offline. Both recover on their own, and the story repeats every three minutes. To change how often a device reports or to reboot it, open the device and sign in with `demo` and `demo-password`. No keys or paid services involved.
 
 The first run downloads and builds the images, which takes from two to seven minutes depending on the machine and the connection. After that it starts in seconds.
 
@@ -30,10 +30,10 @@ pnpm --filter @fleet/web dev   # http://localhost:5173
 
 ## 🧭 What you are looking at
 
-|                                                                                                   |                                                                                  |
-| ------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| ![Fleet dashboard](docs/media/dashboard.png)                                                      | ![Device details](docs/media/device-details.png)                                 |
-| Eight devices with presence, live values and sparklines, the fleet summary and the active alerts. | A device's readings bucketed by TimescaleDB, its safe range and threshold lines. |
+|                                                                                                   |                                                                                                                           |
+| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| ![Fleet dashboard](docs/media/dashboard.png)                                                      | ![Device details](docs/media/device-details.png)                                                                          |
+| Eight devices with presence, live values and sparklines, the fleet summary and the active alerts. | A device's readings bucketed by TimescaleDB, its threshold lines, and the controls that change its interval or reboot it. |
 
 ---
 
@@ -68,17 +68,19 @@ flowchart LR
 
 ## 🧠 Design decisions
 
-| Problem                                                                        | Decision                                                                                                                                                                                                                                                    |
-| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| MQTT delivers **at least once**, so duplicates are normal                      | Every reading carries a `msgId`; the hypertable's primary key is `(deviceId, msgId, recordedAt)` and inserts use `ON CONFLICT DO NOTHING`. The BullMQ job id is built from the device and the `msgId`, so most duplicates are not even queued twice.        |
-| Devices are **untrusted**                                                      | Identity comes from the topic, which the broker ACL guarantees, never from the payload. Each payload is parsed with a zod contract; invalid payloads, unknown metrics, unsynced clocks and unprovisioned devices are logged and dropped, never thrown.      |
-| Knowing a device is **offline** without polling                                | Each device publishes a retained `online` and registers a retained `offline` as its **Last Will**. When the connection dies, the broker announces it. The simulator's power loss kills the socket without a DISCONNECT to exercise exactly that.            |
-| A value **hovering at the threshold** would open and close alerts all the time | Alerts open as soon as a value leaves its range, but only close once it is back inside by a hysteresis margin (8 °C opens, 7.5 °C closes). A partial unique index guarantees one open alert per device and metric.                                          |
-| Scaling consumers                                                              | Telemetry uses an **MQTT 5 shared subscription** (`$share/ingestion/…`), so replicas split the load. Status stays unshared, because retained messages are never delivered to shared subscriptions and a restarted backend needs every device's last status. |
-| Several API replicas, each with its own dashboards                             | Live events travel through **Redis pub/sub**, so every dashboard sees what any replica processed. Publishing never blocks the telemetry job.                                                                                                                |
-| Late readings after a reconnect                                                | The latest value per metric only moves forward (`WHERE recordedAt < EXCLUDED.recordedAt`), and alert evaluation skips readings older than the latest one.                                                                                                   |
-| Charts over a day of data                                                      | `TelemetryReading` is a **TimescaleDB hypertable**; series are downsampled on the fly with `time_bucket` (10 s for 15 minutes, 10 min for 24 hours).                                                                                                        |
-| Decoupling the broker from the database                                        | The MQTT handler only validates and enqueues; a single BullMQ worker stores readings in order, with retries and exponential backoff.                                                                                                                        |
+| Problem                                                                        | Decision                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| MQTT delivers **at least once**, so duplicates are normal                      | Every reading carries a `msgId`; the hypertable's primary key is `(deviceId, msgId, recordedAt)` and inserts use `ON CONFLICT DO NOTHING`. The BullMQ job id is built from the device and the `msgId`, so most duplicates are not even queued twice.              |
+| Devices are **untrusted**                                                      | Identity comes from the topic, which the broker ACL guarantees, never from the payload. Each payload is parsed with a zod contract; invalid payloads, unknown metrics, unsynced clocks and unprovisioned devices are logged and dropped, never thrown.            |
+| Knowing a device is **offline** without polling                                | Each device publishes a retained `online` and registers a retained `offline` as its **Last Will**. When the connection dies, the broker announces it. The simulator's power loss kills the socket without a DISCONNECT to exercise exactly that.                  |
+| A value **hovering at the threshold** would open and close alerts all the time | Alerts open as soon as a value leaves its range, but only close once it is back inside by a hysteresis margin (8 °C opens, 7.5 °C closes). A partial unique index guarantees one open alert per device and metric.                                                |
+| Scaling consumers                                                              | Telemetry uses an **MQTT 5 shared subscription** (`$share/ingestion/…`), so replicas split the load. Status stays unshared, because retained messages are never delivered to shared subscriptions and a restarted backend needs every device's last status.       |
+| Several API replicas, each with its own dashboards                             | Live events travel through **Redis pub/sub**, so every dashboard sees what any replica processed. Publishing never blocks the telemetry job.                                                                                                                      |
+| Late readings after a reconnect                                                | The latest value per metric only moves forward (`WHERE recordedAt < EXCLUDED.recordedAt`), and alert evaluation skips readings older than the latest one.                                                                                                         |
+| Charts over a day of data                                                      | `TelemetryReading` is a **TimescaleDB hypertable**; series are downsampled on the fly with `time_bucket` (10 s for 15 minutes, 10 min for 24 hours).                                                                                                              |
+| Decoupling the broker from the database                                        | The MQTT handler only validates and enqueues; a single BullMQ worker stores readings in order, with retries and exponential backoff.                                                                                                                              |
+| Orders that must run **once, and soon**, or not at all                         | A command is stored before it is published, never retained, and expires after 30 seconds in the broker, on the device and in the database. Only a pending command can change, so a repeated or late answer does nothing. An offline device rejects it right away. |
+| Anyone can **watch**, only some can **act**                                    | Commands need a session. It lives in Redis under the hash of its token, so signing out really ends it, and travels in an `HttpOnly`, `SameSite=Strict` cookie. Five failed attempts make a client wait a minute.                                                  |
 
 ---
 
@@ -137,20 +139,23 @@ iot-fleet-monitor/
 | `commands/{name}`                             | cloud → device | 1   | never    |
 | `commands/{name}/ack`                         | device → cloud | 1   | no       |
 
-The simulator already answers commands; sending them from the API is on the roadmap below.
-
 **HTTP API** (prefix `/api`, interactive docs at **http://localhost:8080/api/docs**):
 
-| Method | Path                                                 | Returns                                                                   |
-| ------ | ---------------------------------------------------- | ------------------------------------------------------------------------- |
-| GET    | `/devices`                                           | The fleet with presence, latest values, rules and open alert count        |
-| GET    | `/devices/:id`                                       | One device                                                                |
-| GET    | `/devices/:id/readings?metric=&window=15m\|1h\|24h`  | Bucketed series (avg, min, max)                                           |
-| GET    | `/readings?metric=&window=15m\|1h\|24h`              | Bucketed series of the whole fleet                                        |
-| GET    | `/alerts?status=open\|closed&deviceId=&page=&limit=` | Open alerts or the closed history, paginated                              |
-| GET    | `/fleet/summary`                                     | Devices, online, open and resolved alerts, readings in the last minute    |
-| GET    | `/live`                                              | Server-Sent Events: `reading`, `presence`, `alert-opened`, `alert-closed` |
-| GET    | `/health`                                            | Database, Redis and MQTT status                                           |
+| Method | Path                                                 | Returns                                                                                                          |
+| ------ | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| GET    | `/devices`                                           | The fleet with presence, latest values, rules and open alert count                                               |
+| GET    | `/devices/:id`                                       | One device                                                                                                       |
+| GET    | `/devices/:id/readings?metric=&window=15m\|1h\|24h`  | Bucketed series (avg, min, max)                                                                                  |
+| GET    | `/devices/:id/commands`                              | The last ten commands of a device with their result                                                              |
+| POST   | `/devices/:id/commands`                              | Sends `set-interval` (with `intervalMs`) or `reboot`; needs a session and answers `202` with the command pending |
+| GET    | `/readings?metric=&window=15m\|1h\|24h`              | Bucketed series of the whole fleet                                                                               |
+| GET    | `/alerts?status=open\|closed&deviceId=&page=&limit=` | Open alerts or the closed history, paginated                                                                     |
+| GET    | `/fleet/summary`                                     | Devices, online, open and resolved alerts, readings in the last minute                                           |
+| GET    | `/session`                                           | The current session, with null fields when there is none                                                         |
+| POST   | `/session`                                           | Signs in with `username` and `password`                                                                          |
+| DELETE | `/session`                                           | Signs out                                                                                                        |
+| GET    | `/live`                                              | Server-Sent Events: `reading`, `presence`, `alert-opened`, `alert-closed`, `command-changed`                     |
+| GET    | `/health`                                            | Database, Redis and MQTT status                                                                                  |
 
 Errors share one shape: `{ "statusCode": 404, "code": "DEVICE_NOT_FOUND", "message": "Device not found", "correlationId": "…" }`.
 
@@ -158,13 +163,13 @@ Errors share one shape: `{ "statusCode": 404, "code": "DEVICE_NOT_FOUND", "messa
 
 ## 🧪 Testing
 
-| Layer       | What it proves                                                                                                                                                  | Where                         |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit        | Topic parsing, payload contracts, hysteresis (including a flapping sequence), edge validation, the demo scenario                                                | `*.spec.ts`, `*.test.ts`      |
-| Screen      | The dashboard rendered with its providers, network faked with MSW, live events pushed by hand                                                                   | `apps/web/src/screens`        |
-| Controllers | Every HTTP route on a minimal Nest app with the real validation and error format, service mocked                                                                | `apps/api/test/*.e2e-spec.ts` |
-| Integration | Device → Mosquitto → NestJS → BullMQ → TimescaleDB: duplicates stored once, invalid payloads dropped, an alert opening and closing, Last Will flipping presence | `apps/api/test/*.int-spec.ts` |
-| End to end  | Playwright against `docker compose up`: the fleet, the scripted alert, the offline device, the details dialog and an axe check for WCAG 2.2 AA                  | `e2e/`                        |
+| Layer       | What it proves                                                                                                                                                                                                            | Where                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Unit        | Topic parsing, payload contracts, hysteresis (including a flapping sequence), edge validation, the demo scenario                                                                                                          | `*.spec.ts`, `*.test.ts`      |
+| Screen      | The dashboard rendered with its providers, network faked with MSW, live events pushed by hand                                                                                                                             | `apps/web/src/screens`        |
+| Controllers | Every HTTP route on a minimal Nest app with the real validation and error format, service mocked                                                                                                                          | `apps/api/test/*.e2e-spec.ts` |
+| Integration | Device → Mosquitto → NestJS → BullMQ → TimescaleDB: duplicates stored once, invalid payloads dropped, an alert opening and closing, Last Will flipping presence, a command reaching the device and its answer coming back | `apps/api/test/*.int-spec.ts` |
+| End to end  | Playwright against `docker compose up`: the fleet, the scripted alert, the offline device, the details dialog, a command and a reboot and an axe check for WCAG 2.2 AA                                                    | `e2e/`                        |
 
 CI runs all of them on every pull request: lint, types, unit, screen and controller tests and build, integration against real Mosquitto, TimescaleDB and Redis, and the end-to-end suite against the full Compose stack.
 
@@ -211,11 +216,12 @@ pnpm --filter @fleet/web dev            # http://localhost:5173, proxies /api to
 | Section     | Keys                                                                |
 | ----------- | ------------------------------------------------------------------- |
 | Server      | `WEB_PORT`, `LOG_LEVEL`                                             |
+| Demo user   | `DEMO_USERNAME`, `DEMO_PASSWORD`, `SESSION_COOKIE_SECURE`           |
 | Database    | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                 |
 | MQTT broker | `MQTT_BACKEND_USERNAME`, `MQTT_BACKEND_PASSWORD`, `DEVICE_PASSWORD` |
 | Simulator   | `TELEMETRY_INTERVAL_MS`, `SCENARIO_CYCLE_SECONDS`                   |
 
-> The defaults are demo credentials for a local stack. A real deployment would use TLS on 8883, one secret per device and the broker's dynamic security instead of a password file.
+> The defaults are demo credentials for a local stack. To show it on the internet, set your own `DEMO_PASSWORD` and `SESSION_COOKIE_SECURE=true` behind HTTPS. A real deployment would also use TLS on 8883, one secret per device and the broker's dynamic security instead of a password file.
 
 Port 1883 is published so you can watch the traffic with any MQTT client, for example `mosquitto_sub -h localhost -u iot-backend -P backend-demo-password -t 'v1/#' -v`.
 
@@ -224,8 +230,9 @@ Port 1883 is published so you can watch the traffic with any MQTT client, for ex
 ## 🗺️ Roadmap
 
 - [x] Simulator, idempotent ingestion, presence, threshold alerts, live dashboard, Docker Compose, tests and CI
-- [ ] Commands to devices from the dashboard (`set-interval`, `reboot`) with acks
-- [ ] Light login: reading stays public, commands and threshold changes need a session
+- [x] Commands to devices from the dashboard (`set-interval`, `reboot`) with acks
+- [x] Light login: watching stays public, commands need a session
+- [ ] Threshold changes from the dashboard
 - [ ] Alert webhook through BullMQ with retries and a dead letter queue
 - [ ] ESP32 firmware speaking the same MQTT contract
 

@@ -12,6 +12,9 @@ export interface ISimulatedDevice {
   statusChangedAt: string;
   lastSeenAt: string | null;
   latest: IDeviceResponse['latest'];
+  intervalMs: number;
+  nextReportAt: number;
+  rebootingUntil: number;
 }
 
 export type SimulationListener = (event: LiveEvent) => void;

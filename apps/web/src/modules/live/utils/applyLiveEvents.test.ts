@@ -1,7 +1,9 @@
 import { vi } from 'vitest';
 import { QueryClient } from '@tanstack/react-query';
 import type {
+  CommandStatus,
   IAlertResponse,
+  IDeviceResponse,
   IFleetReadingsResponse,
   ILiveReading,
   IPaginatedResponse,
@@ -37,6 +39,34 @@ describe('applyLiveEvents', () => {
     });
     expect(queryClient.getQueryData<IFleetReadingsResponse>(fleetKey)?.series['cold-room-03']?.at(-1)?.avg).toBe(11.2);
     expect(invalidate).not.toHaveBeenCalled();
+  });
+
+  it.each<[CommandStatus, number]>([
+    ['done', 5_000],
+    ['pending', coldRoom.telemetryIntervalMs],
+    ['failed', coldRoom.telemetryIntervalMs],
+  ])('shows the interval a device reports with after a command that is %s', (status, expected) => {
+    const queryClient = new QueryClient();
+    queryClient.setQueryData($QueryKeys.devices, [coldRoom]);
+
+    applyLiveEvents(queryClient, [
+      {
+        type: 'command-changed',
+        data: {
+          id: 'command-1',
+          deviceId: coldRoom.id,
+          name: 'set-interval',
+          intervalMs: 5_000,
+          status,
+          reason: null,
+          sentBy: 'demo',
+          issuedAt: '',
+          resolvedAt: null,
+        },
+      },
+    ]);
+
+    expect(queryClient.getQueryData<IDeviceResponse[]>($QueryKeys.devices)?.[0]?.telemetryIntervalMs).toBe(expected);
   });
 
   it('writes each cached query once for a whole batch of events', () => {

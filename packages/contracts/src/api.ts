@@ -1,3 +1,4 @@
+import type { CommandName } from './device-payloads.js';
 import type { DeviceKind, IThresholdRule, Metric } from './fleet.js';
 import type { AlertKind } from './thresholds.js';
 import { MS_PER_DAY, MS_PER_HOUR, MS_PER_MINUTE } from './time.js';
@@ -73,6 +74,26 @@ export interface IAlertResponse {
   lastValue: number;
   openedAt: string;
   closedAt: string | null;
+}
+
+export const COMMAND_STATUS = { Pending: 'pending', Done: 'done', Failed: 'failed', Expired: 'expired' } as const;
+export type CommandStatus = (typeof COMMAND_STATUS)[keyof typeof COMMAND_STATUS];
+
+export interface ICommandResponse {
+  id: string;
+  deviceId: string;
+  name: CommandName;
+  intervalMs: number | null;
+  status: CommandStatus;
+  reason: string | null;
+  sentBy: string | null;
+  issuedAt: string;
+  resolvedAt: string | null;
+}
+
+export interface ISessionResponse {
+  username: string | null;
+  expiresAt: string | null;
 }
 
 export interface IFleetSummaryResponse {

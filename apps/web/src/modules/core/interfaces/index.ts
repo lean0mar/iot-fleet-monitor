@@ -1,3 +1,4 @@
+export * from './button-tone';
 export * from './clock';
 export * from './device-selection-state';
 export * from './fleet-simulation';

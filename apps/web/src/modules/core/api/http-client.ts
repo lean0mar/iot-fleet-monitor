@@ -17,11 +17,8 @@ export class ApiError extends Error {
 const isApiErrorBody = (body: unknown): body is IApiErrorResponse =>
   typeof body === 'object' && body !== null && 'code' in body && 'message' in body;
 
-export const httpGet = async <T>(path: string, params?: Record<string, string | number>): Promise<T> => {
-  const query = params
-    ? `?${new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]))}`
-    : '';
-  const response = await fetch(`${API_BASE_URL}${path}${query}`, { headers: { Accept: 'application/json' } });
+const request = async <T>(path: string, init: RequestInit): Promise<T> => {
+  const response = await fetch(`${API_BASE_URL}${path}`, init);
   const body: unknown = await response.json().catch(() => null);
 
   if (!response.ok) {
@@ -30,3 +27,19 @@ export const httpGet = async <T>(path: string, params?: Record<string, string | 
   }
   return body as T;
 };
+
+export const httpGet = <T>(path: string, params?: Record<string, string | number>): Promise<T> => {
+  const query = params
+    ? `?${new URLSearchParams(Object.entries(params).map(([key, value]) => [key, String(value)]))}`
+    : '';
+  return request<T>(`${path}${query}`, { headers: { Accept: 'application/json' } });
+};
+
+export const httpPost = <T>(path: string, payload: object): Promise<T> =>
+  request<T>(path, {
+    method: 'POST',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+
+export const httpDelete = (path: string): Promise<unknown> => request(path, { method: 'DELETE' });

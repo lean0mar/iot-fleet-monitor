@@ -1,5 +1,6 @@
 import { PageWithAside } from '@/layout/PageWithAside';
 import { AlertsPanel, DeviceAlertHistory } from '@/modules/alerts/components';
+import { DeviceControls } from '@/modules/commands/components';
 import { DeviceDrawer, DevicesSection } from '@/modules/devices/components';
 import { FleetSummaryBar } from '@/modules/fleet/components/FleetSummaryBar';
 import { LiveFeed } from '@/modules/live/components';
@@ -15,6 +16,6 @@ export const Component = () => (
       <FleetSummaryBar />
       <DevicesSection />
     </PageWithAside>
-    <DeviceDrawer historySection={DeviceAlertHistory} />
+    <DeviceDrawer controlsSection={DeviceControls} historySection={DeviceAlertHistory} />
   </>
 );
