@@ -4,6 +4,15 @@ All notable changes to this project are documented in this file. The format foll
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-28
+
+### Added
+
+- ✅ **API - Notifications**
+  - A message to a webhook when an alert opens and when it closes, with the text Discord and Slack read. It is off until `ALERT_WEBHOOK_URL` is set
+  - Up to ten attempts, waiting longer each time, with the same id on every one
+  - Routes to list the notifications that could not be delivered and to send them again, with a session
+
 ## [0.12.0] - 2026-12-28
 
 ### Added
@@ -195,7 +204,8 @@ All notable changes to this project are documented in this file. The format foll
 - ✅ **Delivery**
   - CI with Biome, type check, unit tests and build
 
-[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.12.0...HEAD
+[Unreleased]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.2...v0.11.0
 [0.10.2]: https://github.com/lean0mar/iot-fleet-monitor/compare/v0.10.1...v0.10.2
