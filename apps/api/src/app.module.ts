@@ -12,6 +12,7 @@ import { FleetModule } from '@api/fleet/fleet.module.js';
 import { HealthModule } from '@api/health/health.module.js';
 import { LiveModule } from '@api/live/live.module.js';
 import { MqttModule } from '@api/mqtt/mqtt.module.js';
+import { NotificationsModule } from '@api/notifications/notifications.module.js';
 import { PrismaModule } from '@api/prisma/prisma.module.js';
 import { SessionsModule } from '@api/sessions/sessions.module.js';
 import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
@@ -33,6 +34,7 @@ import { TelemetryModule } from '@api/telemetry/telemetry.module.js';
     AlertsModule,
     SessionsModule,
     CommandsModule,
+    NotificationsModule,
     FleetModule,
     LiveModule,
     HealthModule,
