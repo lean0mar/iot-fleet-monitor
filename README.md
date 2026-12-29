@@ -81,6 +81,7 @@ flowchart LR
 | Decoupling the broker from the database                                        | The MQTT handler only validates and enqueues; a single BullMQ worker stores readings in order, with retries and exponential backoff.                                                                                                                              |
 | Orders that must run **once, and soon**, or not at all                         | A command is stored before it is published, never retained, and expires after 30 seconds in the broker, on the device and in the database. Only a pending command can change, so a repeated or late answer does nothing. An offline device rejects it right away. |
 | Anyone can **watch**, only some can **act**                                    | Commands need a session. It lives in Redis under the hash of its token, so signing out really ends it, and travels in an `HttpOnly`, `SameSite=Strict` cookie. Five failed attempts make a client wait a minute.                                                  |
+| Telling the team without **slowing down** the fleet                            | Each alert that opens or closes queues a message for the webhook, and a separate worker sends it with up to ten attempts, waiting longer each time. A message can arrive twice, so it carries a stable id; what the webhook rejects is kept to send it again.     |
 
 ---
 
@@ -154,6 +155,8 @@ iot-fleet-monitor/
 | GET    | `/session`                                           | The current session, with null fields when there is none                                                         |
 | POST   | `/session`                                           | Signs in with `username` and `password`                                                                          |
 | DELETE | `/session`                                           | Signs out                                                                                                        |
+| GET    | `/notifications/failed`                              | Alert notifications the webhook did not accept; needs a session                                                  |
+| POST   | `/notifications/failed/retry`                        | Sends them again; needs a session                                                                                |
 | GET    | `/live`                                              | Server-Sent Events: `reading`, `presence`, `alert-opened`, `alert-closed`, `command-changed`                     |
 | GET    | `/health`                                            | Database, Redis and MQTT status                                                                                  |
 
@@ -163,13 +166,13 @@ Errors share one shape: `{ "statusCode": 404, "code": "DEVICE_NOT_FOUND", "messa
 
 ## 🧪 Testing
 
-| Layer       | What it proves                                                                                                                                                                                                            | Where                         |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
-| Unit        | Topic parsing, payload contracts, hysteresis (including a flapping sequence), edge validation, the demo scenario                                                                                                          | `*.spec.ts`, `*.test.ts`      |
-| Screen      | The dashboard rendered with its providers, network faked with MSW, live events pushed by hand                                                                                                                             | `apps/web/src/screens`        |
-| Controllers | Every HTTP route on a minimal Nest app with the real validation and error format, service mocked                                                                                                                          | `apps/api/test/*.e2e-spec.ts` |
-| Integration | Device → Mosquitto → NestJS → BullMQ → TimescaleDB: duplicates stored once, invalid payloads dropped, an alert opening and closing, Last Will flipping presence, a command reaching the device and its answer coming back | `apps/api/test/*.int-spec.ts` |
-| End to end  | Playwright against `docker compose up`: the fleet, the scripted alert, the offline device, the details dialog, a command and a reboot and an axe check for WCAG 2.2 AA                                                    | `e2e/`                        |
+| Layer       | What it proves                                                                                                                                                                                                                                          | Where                         |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| Unit        | Topic parsing, payload contracts, hysteresis (including a flapping sequence), edge validation, the demo scenario                                                                                                                                        | `*.spec.ts`, `*.test.ts`      |
+| Screen      | The dashboard rendered with its providers, network faked with MSW, live events pushed by hand                                                                                                                                                           | `apps/web/src/screens`        |
+| Controllers | Every HTTP route on a minimal Nest app with the real validation and error format, service mocked                                                                                                                                                        | `apps/api/test/*.e2e-spec.ts` |
+| Integration | Device → Mosquitto → NestJS → BullMQ → TimescaleDB: duplicates stored once, invalid payloads dropped, an alert opening and closing, Last Will flipping presence, a command reaching the device and its answer coming back, the webhook with its retries | `apps/api/test/*.int-spec.ts` |
+| End to end  | Playwright against `docker compose up`: the fleet, the scripted alert, the offline device, the details dialog, a command and a reboot and an axe check for WCAG 2.2 AA                                                                                  | `e2e/`                        |
 
 CI runs all of them on every pull request: lint, types, unit, screen and controller tests and build, integration against real Mosquitto, TimescaleDB and Redis, and the end-to-end suite against the full Compose stack.
 
@@ -219,7 +222,10 @@ pnpm --filter @fleet/web dev            # http://localhost:5173, proxies /api to
 | Demo user   | `DEMO_USERNAME`, `DEMO_PASSWORD`, `SESSION_COOKIE_SECURE`           |
 | Database    | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`                 |
 | MQTT broker | `MQTT_BACKEND_USERNAME`, `MQTT_BACKEND_PASSWORD`, `DEVICE_PASSWORD` |
+| Webhook     | `ALERT_WEBHOOK_URL`                                                 |
 | Simulator   | `TELEMETRY_INTERVAL_MS`, `SCENARIO_CYCLE_SECONDS`                   |
+
+Set `ALERT_WEBHOOK_URL` to the address of a Discord or Slack incoming webhook, or of any service that accepts JSON, to get a message when an alert opens or closes. It is empty by default because the demo story opens an alert every three minutes, around 40 messages an hour.
 
 > The defaults are demo credentials for a local stack. To show it on the internet, set your own `DEMO_PASSWORD` and `SESSION_COOKIE_SECURE=true` behind HTTPS. A real deployment would also use TLS on 8883, one secret per device and the broker's dynamic security instead of a password file.
 
@@ -233,7 +239,7 @@ Port 1883 is published so you can watch the traffic with any MQTT client, for ex
 - [x] Commands to devices from the dashboard (`set-interval`, `reboot`) with acks
 - [x] Light login: watching stays public, commands need a session
 - [ ] Threshold changes from the dashboard
-- [ ] Alert webhook through BullMQ with retries and a dead letter queue
+- [x] Alert webhook through BullMQ with retries, keeping what could not be delivered
 - [ ] ESP32 firmware speaking the same MQTT contract
 
 ---
